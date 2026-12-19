@@ -162,6 +162,7 @@ export default function MitraPage() {
       ]}
       profile={{
         name: user.name,
+        avatarSrc: /yanis/i.test(user.name) ? '/img/yanissullah.jpg' : undefined,
         subtitle: 'MITRA AXEN',
         initials: user.name.slice(0, 2).toUpperCase(),
         online: true,

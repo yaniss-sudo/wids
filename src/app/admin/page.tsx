@@ -549,6 +549,7 @@ export default function MasterAdminPage() {
       }
       profile={{
         name: user.name,
+        avatarSrc: /yanis/i.test(user.name) ? '/img/yanissullah.jpg' : undefined,
         subtitle: 'MASTER ADMIN',
         initials: initials || 'MA',
         online: true,

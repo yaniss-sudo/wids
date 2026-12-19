@@ -12,6 +12,7 @@
   --line: rgba(170, 255, 215, 0.09);
   --line-strong: rgba(170, 255, 215, 0.18);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme {
@@ -52,7 +53,7 @@
 }
 
 @layer components {
-  .sidebar-ease { transition-timing-function: var(--ease-soft); }
+  .sidebar-ease { transition-timing-function: var(--ease-silk); }
 
   /* Latar halaman dasbor: gelap rata + satu cahaya hijau lembut */
   .scene-bg {
@@ -71,7 +72,7 @@
     border: 1px solid var(--line);
     box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
   }
-  .glass-dock { background: rgba(9, 19, 16, 0.86); }
+  .glass-dock { background: linear-gradient(180deg, rgba(14, 28, 23, 0.82), rgba(8, 18, 15, 0.86)); border-color: rgba(255, 255, 255, 0.07); box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 
   .slab-3d, .slab-3d-hero, .slab-3d-selected {
     background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
@@ -126,9 +127,9 @@
     border: 1px solid rgba(61, 220, 132, 0.28);
   }
   .nav-pill-active {
-    background: rgba(61, 220, 132, 0.14);
-    border: 1px solid rgba(61, 220, 132, 0.34);
-    box-shadow: inset 0 0 18px rgba(61, 220, 132, 0.06);
+    background: linear-gradient(90deg, rgba(61, 220, 132, 0.16), rgba(255, 155, 61, 0.07));
+    border: 1px solid rgba(61, 220, 132, 0.26);
+    box-shadow: inset 0 0 22px rgba(61, 220, 132, 0.05);
   }
   .sidebar-tooltip { background: #0b1714; border: 1px solid var(--line-strong); }
 
@@ -149,6 +150,30 @@
     backdrop-filter: blur(20px) saturate(130%);
     box-shadow: 0 30px 60px -28px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.18);
   }
+
+  /* Login: kaca terang bernuansa putih, tombol oranye → hijau */
+  .glass-login {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.07));
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .btn-login {
+    color: #0b1a15; position: relative; overflow: hidden;
+    background: linear-gradient(100deg, #ffae5c 0%, #ffd9a8 38%, #7debaa 72%, #3ddc84 100%);
+    background-size: 160% 100%; background-position: 0% 0;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 14px 30px -12px rgba(255, 155, 61, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: background-position .7s var(--ease-silk), transform .35s var(--ease-soft), box-shadow .35s var(--ease-soft);
+  }
+  .btn-login:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 18px 34px -12px rgba(61, 220, 132, 0.6), inset 0 1px 0 rgba(255,255,255,.7); }
+  .btn-login:active { transform: translateY(1px); }
+  .input-login {
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+    transition: border-color .3s, box-shadow .3s, background-color .3s;
+  }
+  .input-login:focus { border-color: rgba(255, 190, 120, 0.9); background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 4px rgba(255, 155, 61, 0.18); }
 
   /* Navbar landing: transparan → kaca saat discroll */
   .site-nav { transition: background-color .35s var(--ease-soft), border-color .35s, padding .35s var(--ease-soft), backdrop-filter .35s; border-bottom: 1px solid transparent; }
@@ -173,6 +198,8 @@
 @keyframes signalBar { 0%,100% { opacity: .4; transform: scaleY(.8); } 50% { opacity: 1; transform: scaleY(1); } }
 @keyframes shakeX { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 @keyframes gaugeIn { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes shine { 0%,100% { opacity: .55; transform: translate3d(0,0,0) scale(1); } 50% { opacity: .9; transform: translate3d(2%, -2%, 0) scale(1.08); } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes drift { 0%,100% { transform: scale(1.06) translate3d(0,0,0); } 50% { transform: scale(1.1) translate3d(-1.2%, 1%, 0); } }
 
 .anim-up { animation: fadeUp .6s var(--ease-soft) both; }
@@ -184,6 +211,8 @@
 .anim-bar-3 { animation: signalBar 1.8s ease-in-out .4s infinite; transform-origin: bottom; }
 .anim-bar-4 { animation: signalBar 1.8s ease-in-out .6s infinite; transform-origin: bottom; }
 .anim-shake { animation: shakeX .38s ease-in-out; }
+.anim-shine { animation: shine 9s ease-in-out infinite; }
+.anim-bob { animation: bob 6s var(--ease-silk) infinite; }
 .anim-drift { animation: drift 26s ease-in-out infinite; }
 .anim-float-3d, .anim-float-back, .orb-drift-a, .orb-drift-b, .liquid-a, .liquid-b { animation: none; }
 .anim-d1 { animation-delay: 80ms; } .anim-d2 { animation-delay: 160ms; } .anim-d3 { animation-delay: 240ms; } .anim-d4 { animation-delay: 320ms; }

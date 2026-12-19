@@ -20,10 +20,17 @@ const DEFAULT_PACKAGES: Pkg[] = [
   { id: 3, name: '1 Hari', duration_minutes: 1440, price: 10000, description: 'Akses penuh 24 jam tanpa putus' },
 ];
 
+const MOTTO = [
+  'Langkah kecil yang dilakukan setiap hari akan sampai lebih jauh daripada lompatan yang berhenti di tengah jalan.',
+  'Kami membangun jaringan yang rapi dan jujur, supaya orang sibuk dengan tujuannya dan bukan dengan sinyalnya.',
+  'Pelan boleh, berhenti jangan. Sepatu boleh kotor, arahnya yang harus jelas.',
+];
+
 const TEAM = [
   {
     name: 'Yanissullah',
     initials: 'YS',
+    photo: '/img/yanissullah.jpg',
     role: 'Backend dan lainnya',
     points: [
       { icon: Database, t: 'Database Supabase dan API' },
@@ -34,6 +41,7 @@ const TEAM = [
   {
     name: 'Hidayatus Salikin',
     initials: 'HS',
+    photo: undefined as string | undefined,
     role: 'Frontend dan lainnya',
     points: [
       { icon: Palette, t: 'Desain antarmuka dan identitas visual' },
@@ -209,7 +217,9 @@ export default function ShopPage() {
           <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] lg:block">
             <div className="absolute -left-[8%] -top-[22%] aspect-square w-[122%] overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_30%,#1d3d33,#0c1a16_65%)]" style={par(-0.04)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/wifi-orange.jpg" alt="" className="h-full w-full scale-125 object-cover object-[60%_50%] opacity-30 mix-blend-luminosity" />
+              <img src="/img/kucing-jahe.jpg" alt="Kucing jahe menatap ke atas" className="h-full w-full origin-[60%_35%] translate-x-[16%] scale-[1.22] object-cover object-[50%_30%]" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,rgba(7,22,16,0.82)_0%,rgba(7,22,16,0.25)_45%,rgba(255,140,40,0.14)_100%)]" />
+              <div aria-hidden className="anim-shine absolute -right-10 -top-10 h-72 w-72 rounded-full bg-ember-400/30 blur-[90px]" />
             </div>
             <div className="absolute -bottom-[38%] left-[6%] aspect-square w-[74%] rounded-full bg-[radial-gradient(circle_at_40%_30%,#12241f,#050c0a_72%)]" style={par(-0.09)} />
           </div>
@@ -246,7 +256,12 @@ export default function ShopPage() {
                 Dibuat oleh
                 <span className="flex -space-x-2">
                   {TEAM.map((m) => (
-                    <span key={m.initials} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#eef3f0] bg-[#0f2a22] font-display text-[10px] font-bold text-brand-300 transition-transform group-hover:-translate-y-0.5">{m.initials}</span>
+                    <span key={m.initials} className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-[#eef3f0] bg-[#0f2a22] font-display text-[10px] font-bold text-brand-300 transition-transform duration-500 group-hover:-translate-y-0.5">
+                      {m.photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.photo} alt={m.name} className="h-full w-full object-cover" />
+                      ) : m.initials}
+                    </span>
                   ))}
                 </span>
               </a>
@@ -266,13 +281,16 @@ export default function ShopPage() {
                 <i className="block h-1.5 w-2/3 rounded-full bg-white/30" />
                 <i className="block h-1.5 w-4/5 rounded-full bg-white/30" />
               </div>
-              <div className="absolute bottom-[12%] left-[2%] h-24 w-24 rounded-2xl bg-gradient-to-br from-brand-300 to-ember-400 opacity-90" style={par(-0.12)} aria-hidden />
+              <div className="absolute bottom-[12%] left-[2%] h-28 w-24 overflow-hidden rounded-2xl border-2 border-white/80 shadow-[0_18px_30px_-12px_rgba(0,0,0,0.7)]" style={par(-0.12)} aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/img/kucing-belang.jpg" alt="" className="h-full w-full object-cover object-[45%_30%]" />
+              </div>
               <div className="absolute bottom-[8%] right-[2%] flex h-20 w-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md" style={par(-0.06)} aria-hidden>
                 <ShieldCheck className="h-7 w-7 text-brand-300" />
               </div>
 
               {/* ponsel */}
-              <div className="relative z-10 w-[236px] rounded-[38px] bg-gradient-to-b from-brand-400 to-brand-700 p-4 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.85)] sm:w-[260px]" style={par(-0.03)}>
+              <div className="relative z-10 w-[236px] lg:mr-[30%] rounded-[38px] bg-gradient-to-b from-brand-400 to-brand-700 p-4 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.85)] sm:w-[260px]" style={par(-0.03)}>
                 <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-black/25" />
                 <div className="flex items-center justify-between px-1">
                   <LogoMark className="h-8 w-8" />
@@ -397,9 +415,15 @@ export default function ShopPage() {
           {/* CEK PESANAN */}
           <section id="cek" className="scroll-mt-6 pt-24">
             <div data-reveal className="slab-3d-hero beam-border grid items-center gap-8 rounded-[32px] p-8 sm:p-12 lg:grid-cols-2">
-              <div>
+              <div className="flex items-center gap-5">
+                <span className="relative hidden h-28 w-24 shrink-0 overflow-hidden rounded-[22px] border-2 border-white/70 shadow-[0_18px_30px_-14px_rgba(0,0,0,0.8)] sm:block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/img/kucing-belang.jpg" alt="Kucing belang tiga bersantai di teras kayu" className="h-full w-full object-cover object-[45%_30%]" />
+                </span>
+                <div>
                 <h2 className="text-3xl font-bold text-white">Sudah punya kode pesanan?</h2>
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">Masukkan kode pesanan untuk melihat status pembayaran dan mengambil kode voucher kamu.</p>
+                </div>
               </div>
               <form onSubmit={handleTrack} className="flex flex-col gap-3 sm:flex-row">
                 <input aria-label="Kode pesanan" value={trackCode} onChange={(e) => setTrackCode(e.target.value)} placeholder="Contoh: K7M2QX9TBR4A"
@@ -417,11 +441,35 @@ export default function ShopPage() {
                 AXEN WiFi menggabungkan penjualan voucher internet dengan pemantauan keamanan jaringan. Dua orang membangunnya dari sisi sistem dan sisi tampilan.
               </p>
             </div>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <figure data-reveal className="slab-3d mt-10 grid overflow-hidden rounded-[32px] md:grid-cols-5">
+              <div className="relative min-h-[300px] md:col-span-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/img/sepatu.jpg" alt="Sepatu putih hijau di jalan setapak berakar" className="absolute inset-0 h-full w-full object-cover object-[50%_62%] transition-transform duration-[1200ms] ease-out hover:scale-105" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#07110f]/70 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0c1815]" />
+              </div>
+              <div className="flex flex-col justify-center p-8 sm:p-10 md:col-span-3">
+                <span aria-hidden className="font-display text-6xl font-extrabold leading-none text-ember-400/80">“</span>
+                <blockquote className="-mt-3 space-y-4 text-[15px] leading-relaxed text-slate-200">
+                  {MOTTO.map((q, i) => (
+                    <p key={i} className={i === 0 ? 'font-display text-xl font-semibold leading-snug text-white sm:text-2xl' : 'text-slate-300'}>{q}</p>
+                  ))}
+                </blockquote>
+                <figcaption className="mt-6 flex items-center gap-3 text-xs font-semibold text-brand-300">
+                  <span className="h-px w-10 bg-gradient-to-r from-ember-400 to-brand-400" /> Prinsip kami
+                </figcaption>
+              </div>
+            </figure>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
               {TEAM.map((m, i) => (
                 <article key={m.name} data-reveal style={{ ['--d' as string]: `${i * 120}ms` }} className="slab-3d rounded-3xl p-7">
                   <div className="flex items-center gap-4">
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-brand-400/30 bg-[#0f2a22] font-display text-xl font-extrabold text-brand-300">{m.initials}</span>
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ember-400/60 bg-[#0f2a22] font-display text-xl font-extrabold text-brand-300 shadow-[0_10px_24px_-10px_rgba(255,155,61,0.6)]">
+                      {m.photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.photo} alt={`Foto ${m.name}`} className="h-full w-full object-cover" />
+                      ) : m.initials}
+                    </span>
                     <div>
                       <h3 className="font-display text-xl font-bold text-white">{m.name}</h3>
                       <p className="mt-0.5 text-sm font-semibold text-ember-300">{m.role}</p>

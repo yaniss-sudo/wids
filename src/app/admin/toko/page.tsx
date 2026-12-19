@@ -184,6 +184,7 @@ export default function ShopAdminPage() {
       ]}
       profile={{
         name: user.name,
+        avatarSrc: /yanis/i.test(user.name) ? '/img/yanissullah.jpg' : undefined,
         subtitle: 'ADMIN PENGELOLA',
         initials: user.name.slice(0, 2).toUpperCase(),
         online: true,

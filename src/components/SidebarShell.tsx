@@ -59,6 +59,7 @@ export type SidebarProfileConfig = {
   name: string;
   subtitle: string;
   initials?: string;
+  avatarSrc?: string;
   icon?: LucideIcon;
   online?: boolean;
   href?: string;
@@ -183,7 +184,7 @@ export function SidebarShell({
     clearCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       setHovered(false);
-    }, 160);
+    }, 360);
   };
 
   const handleBlurCapture = (e: FocusEvent<HTMLElement>) => {
@@ -193,7 +194,7 @@ export function SidebarShell({
         clearCloseTimer();
         closeTimerRef.current = window.setTimeout(() => {
           setHovered(false);
-        }, 160);
+        }, 360);
       }
     }
   };
@@ -305,7 +306,7 @@ export function SidebarShell({
       {childrenList.map((child, idx) => {
         const isLast = idx === childrenList.length - 1;
         const childActive = activeId === child.id;
-        const itemCls = `flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all duration-150 ${
+        const itemCls = `flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all duration-300 ${
           childActive
             ? 'border border-white/15 bg-white/[0.1] text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]'
             : 'border border-transparent text-slate-300/75 hover:bg-white/[0.06] hover:text-white'
@@ -374,7 +375,7 @@ export function SidebarShell({
           const hasAnyBadge =
             Boolean(item.badge) || Boolean(item.children?.some((c) => Boolean(c.badge)));
 
-          const rowClass = `group relative flex h-11 w-full items-center overflow-hidden rounded-2xl text-left text-xs font-bold transition-all duration-200 ${
+          const rowClass = `group relative flex h-11 w-full items-center overflow-hidden rounded-2xl text-left text-xs font-bold transition-all duration-[350ms] ${
             activeSelf && !hasChildren
               ? 'nav-pill-active text-white'
               : activeGroup
@@ -397,8 +398,8 @@ export function SidebarShell({
             </span>
           );
 
-          const labelFade = `flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap pr-2.5 transition-opacity duration-200 ${
-            isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+          const labelFade = `flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap pr-2.5 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
           }`;
 
           if (hasChildren) {
@@ -456,7 +457,7 @@ export function SidebarShell({
                 </div>
 
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-250 sidebar-ease ${
+                  className={`grid transition-[grid-template-rows,opacity] duration-[480ms] sidebar-ease ${
                     groupOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                   }`}
                 >
@@ -524,7 +525,7 @@ export function SidebarShell({
           const activeSelf = activeId === item.id;
           const activeGroup = isParentActive(item);
 
-          const rowClass = `group flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left text-xs font-bold transition-all duration-200 ${
+          const rowClass = `group flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left text-xs font-bold transition-all duration-[350ms] ${
             activeSelf && !hasChildren
               ? 'nav-pill-active text-white'
               : activeGroup
@@ -554,7 +555,7 @@ export function SidebarShell({
                   />
                 </div>
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-250 sidebar-ease ${
+                  className={`grid transition-[grid-template-rows,opacity] duration-[480ms] sidebar-ease ${
                     groupOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                   }`}
                 >
@@ -608,7 +609,7 @@ export function SidebarShell({
           {statusCard && (
             <>
               <div
-                className={`grid transition-[grid-template-rows,opacity] duration-250 sidebar-ease ${
+                className={`grid transition-[grid-template-rows,opacity] duration-[480ms] sidebar-ease ${
                   isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                 }`}
               >
@@ -628,7 +629,7 @@ export function SidebarShell({
           {footerActions.map((action) => {
             const Icon = action.icon;
             const isDanger = action.variant === 'danger';
-            const cls = `flex h-10 w-full items-center overflow-hidden rounded-2xl text-xs font-bold transition-all duration-200 ${
+            const cls = `flex h-10 w-full items-center overflow-hidden rounded-2xl text-xs font-bold transition-all duration-[350ms] ${
               isDanger
                 ? 'border border-rose-400/25 bg-rose-500/12 text-rose-300 hover:bg-rose-500/22'
                 : 'btn-3d-ghost text-slate-100'
@@ -639,8 +640,8 @@ export function SidebarShell({
                   <Icon className={`h-4 w-4 ${isDanger ? 'text-rose-300' : 'text-brand-300'}`} />
                 </span>
                 <span
-                  className={`whitespace-nowrap pr-3 transition-opacity duration-200 ${
-                    isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+                  className={`whitespace-nowrap pr-3 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
                   }`}
                 >
                   {action.label}
@@ -700,7 +701,7 @@ export function SidebarShell({
         </div>
       ) : null;
 
-    const cardCls = `group flex h-12 w-full items-center overflow-hidden rounded-2xl border transition-all duration-200 ${
+    const cardCls = `group flex h-12 w-full items-center overflow-hidden rounded-2xl border transition-all duration-[350ms] ${
       isOpen
         ? 'border-white/10 bg-white/[0.04] hover:border-brand-300/30 hover:bg-white/[0.07]'
         : 'border-transparent bg-transparent hover:bg-white/[0.08]'
@@ -710,7 +711,10 @@ export function SidebarShell({
       <>
         <span className="flex h-full w-[42px] shrink-0 items-center justify-center">
           <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-            {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
+            {profile.avatarSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatarSrc} alt={profile.name} className="h-full w-full rounded-full object-cover" />
+            ) : ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
             {profile.online !== undefined && (
               <span
                 className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0d1a16] ${
@@ -721,8 +725,8 @@ export function SidebarShell({
           </span>
         </span>
         <span
-          className={`flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap pr-2.5 pl-1 transition-opacity duration-200 ${
-            isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+          className={`flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap pr-2.5 pl-1 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
           }`}
         >
           <span className="min-w-0 text-left">
@@ -811,7 +815,10 @@ export function SidebarShell({
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white">
-                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
+                {profile.avatarSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatarSrc} alt={profile.name} className="h-full w-full rounded-full object-cover" />
+            ) : ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-xs font-extrabold text-white">{profile.name}</span>
@@ -826,7 +833,10 @@ export function SidebarShell({
           <>
             <div className="flex items-center gap-2.5 px-1">
               <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white">
-                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
+                {profile.avatarSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatarSrc} alt={profile.name} className="h-full w-full rounded-full object-cover" />
+            ) : ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
                 {profile.online && (
                   <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0d1a16]" />
                 )}
@@ -879,7 +889,7 @@ export function SidebarShell({
 
       {/* Spacer desktop: cuma melebar permanen kalau sidebar dikunci (pin) */}
       <aside
-        className={`relative z-30 hidden shrink-0 transition-[width] duration-[280ms] sidebar-ease md:block ${
+        className={`relative z-30 hidden shrink-0 transition-[width] duration-[560ms] sidebar-ease md:block ${
           pinned ? 'w-[274px]' : 'w-[94px]'
         }`}
       >
@@ -889,7 +899,7 @@ export function SidebarShell({
           onFocusCapture={handleMouseEnter}
           onBlurCapture={handleBlurCapture}
           aria-label="Navigasi samping"
-          className={`fixed bottom-4 left-4 top-4 z-40 transition-[width] duration-[280ms] sidebar-ease ${
+          className={`fixed bottom-4 left-4 top-4 z-40 transition-[width] duration-[560ms] sidebar-ease ${
             isOpen ? 'w-[258px]' : 'w-[78px]'
           }`}
         >
@@ -920,7 +930,7 @@ export function SidebarShell({
 
           {/* Kontainer glass yang melebar mulus saat hover */}
           <div
-            className={`glass-dock flex h-full w-full flex-col overflow-hidden rounded-[26px] transition-[box-shadow,border-color] duration-[280ms] sidebar-ease ${
+            className={`glass-dock flex h-full w-full flex-col overflow-hidden rounded-[30px] transition-[box-shadow,border-color] duration-[560ms] sidebar-ease ${
               isOpen && !pinned
                 ? 'border-brand-200/24 shadow-[0_32px_70px_-14px_rgba(0,0,0,0.94),0_0_0_1px_rgba(61,220,132,0.14),inset_0_1px_0_rgba(255,255,255,0.26)]'
                 : ''
@@ -937,8 +947,8 @@ export function SidebarShell({
                   <LogoMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
                 </span>
                 <span
-                  className={`min-w-0 whitespace-nowrap pl-1.5 transition-opacity duration-200 ${
-                    isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+                  className={`min-w-0 whitespace-nowrap pl-1.5 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
                   }`}
                 >
                   <span className="block truncate text-sm font-extrabold leading-tight tracking-wide text-white">
@@ -969,8 +979,8 @@ export function SidebarShell({
                   <Search className="h-3.5 w-3.5" />
                 </span>
                 <div
-                  className={`flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap pr-2.5 transition-opacity duration-200 ${
-                    isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+                  className={`flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap pr-2.5 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
                   }`}
                 >
                   <input
@@ -1009,7 +1019,7 @@ export function SidebarShell({
             {/* Menu Utama & Sekunder */}
             <div className="mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-2">
               <div
-                className={`whitespace-nowrap pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400/75 transition-all duration-200 ${
+                className={`whitespace-nowrap pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400/75 transition-all duration-[350ms] ${
                   isOpen ? 'pl-2 text-left' : 'w-11 text-center'
                 }`}
               >
@@ -1022,7 +1032,7 @@ export function SidebarShell({
                 <div className="mt-5 border-t border-white/10 pt-4">
                   <div className="flex items-center justify-between pb-2">
                     <span
-                      className={`truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400/75 transition-all duration-200 ${
+                      className={`truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400/75 transition-all duration-[350ms] ${
                         isOpen ? 'pl-2 opacity-100' : 'w-11 text-center opacity-0'
                       }`}
                     >
@@ -1059,8 +1069,8 @@ export function SidebarShell({
                           </span>
                         </span>
                         <span
-                          className={`min-w-0 whitespace-nowrap pl-1 pr-2 transition-opacity duration-200 ${
-                            isOpen ? 'opacity-100 delay-[60ms]' : 'pointer-events-none opacity-0'
+                          className={`min-w-0 whitespace-nowrap pl-1 pr-2 transition-[opacity,transform] duration-[380ms] ease-out ${
+                    isOpen ? 'translate-x-0 opacity-100 delay-[140ms]' : 'pointer-events-none -translate-x-1.5 opacity-0'
                           }`}
                         >
                           <span className="block truncate text-xs font-semibold text-slate-200 group-hover:text-white">
@@ -1089,13 +1099,13 @@ export function SidebarShell({
       <div
         onClick={() => setMobileOpen(false)}
         aria-hidden="true"
-        className={`fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm transition-opacity duration-500 md:hidden ${
           mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
       <aside
         aria-hidden={!mobileOpen}
-        className={`glass-dock fixed inset-y-3 left-3 z-50 flex w-[272px] max-w-[84vw] flex-col rounded-[26px] p-4 transition-[transform,opacity] duration-[320ms] sidebar-ease md:hidden ${
+        className={`glass-dock fixed inset-y-3 left-3 z-50 flex w-[272px] max-w-[84vw] flex-col rounded-[26px] p-4 transition-[transform,opacity] duration-[520ms] sidebar-ease md:hidden ${
           mobileOpen
             ? 'pointer-events-auto translate-x-0 opacity-100'
             : 'pointer-events-none -translate-x-[112%] opacity-0'
