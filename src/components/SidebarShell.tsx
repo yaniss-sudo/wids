@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, ReactNode } from 'react';
 import Link from 'next/link';
+import { LogoMark } from './Logo';
 import {
-  Wifi,
   Search,
   ChevronRight,
   ChevronDown,
@@ -934,9 +934,7 @@ export function SidebarShell({
                 className="group flex h-10 w-full items-center overflow-hidden"
               >
                 <span className="flex h-full w-11 shrink-0 items-center justify-center">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 shadow-[0_3px_0_rgba(12,72,44,0.88),0_8px_18px_rgba(61,220,132,0.32)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
-                    <Wifi className="h-4 w-4 stroke-[2.6] text-[#04140c]" />
-                  </span>
+                  <LogoMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
                 </span>
                 <span
                   className={`min-w-0 whitespace-nowrap pl-1.5 transition-opacity duration-200 ${
@@ -944,7 +942,7 @@ export function SidebarShell({
                   }`}
                 >
                   <span className="block truncate text-sm font-extrabold leading-tight tracking-wide text-white">
-                    AXEN <span className="font-normal text-brand-300/80">WiFi</span>
+                    AXEN <span className="font-bold italic text-slate-200">WiFi</span>
                   </span>
                   <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300/90">
                     {brandSubtitle}
@@ -1105,12 +1103,10 @@ export function SidebarShell({
       >
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
           <Link href={brandHref} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 ring-1 ring-white/30">
-              <Wifi className="h-4 w-4 stroke-[2.6] text-[#04140c]" />
-            </span>
+            <LogoMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
             <div>
               <div className="text-sm font-extrabold leading-tight text-white">
-                AXEN <span className="font-normal text-brand-300/80">WiFi</span>
+                AXEN <span className="font-bold italic text-slate-200">WiFi</span>
               </div>
               <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300">
                 {brandSubtitle}
@@ -1190,11 +1186,9 @@ export function SidebarShell({
                 <Menu className="h-4 w-4" />
               </button>
               <Link href={brandHref} className="flex items-center gap-2 font-bold tracking-tight text-white">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-400 ring-1 ring-white/25">
-                  <Wifi className="h-3.5 w-3.5 stroke-[2.6] text-[#04140c]" />
-                </span>
+                <LogoMark className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
                 <span className="text-sm tracking-wide">
-                  AXEN <span className="font-normal text-brand-300/80">WiFi</span>
+                  AXEN <span className="font-bold italic text-slate-200">WiFi</span>
                 </span>
               </Link>
             </div>

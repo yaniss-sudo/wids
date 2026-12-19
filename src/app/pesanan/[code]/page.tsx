@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Wifi, ArrowLeft, Copy, Check, Clock, CheckCircle2, XCircle, Building2 } from 'lucide-react';
+import { LogoMark } from '../../../components/Logo';
 import { TiltCard } from '../../../components/TiltCard';
 
 type Order = {
@@ -52,11 +53,9 @@ function OrderStatusContent() {
       <header className="sticky top-0 z-30 px-4 py-3.5 sm:px-6 anim-up">
         <div className="glass-nav mx-auto flex max-w-3xl items-center justify-between rounded-2xl px-4 py-2.5 sm:px-5">
           <Link href="/" className="group flex items-center gap-2.5 font-bold tracking-tight text-white">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 shadow-[0_4px_0_rgba(12,72,44,0.9),0_8px_18px_rgba(61,220,132,0.35)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
-              <Wifi className="h-4 w-4 text-white stroke-[2.5]" />
-            </span>
+            <LogoMark className="h-9 w-9 shrink-0" />
             <span className="text-sm tracking-wide">
-              AXEN <span className="font-normal text-brand-300/80">WiFi</span>
+              AXEN <span className="font-bold italic text-slate-200">WiFi</span>
             </span>
           </Link>
           <Link
