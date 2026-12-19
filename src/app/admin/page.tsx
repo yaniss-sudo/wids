@@ -24,6 +24,8 @@ import {
   Crosshair,
   Users,
   Wand2,
+  Activity,
+  Gauge,
 } from 'lucide-react';
 import { SidebarShell } from '../../components/SidebarShell';
 
@@ -44,6 +46,44 @@ type NodeRow = {
   floor_plan_x?: number | null;
   floor_plan_y?: number | null;
   api_token?: string | null;
+};
+
+type NodeMetric = {
+  node_id?: number;
+  id?: number;
+  name?: string;
+  node_name?: string;
+  location?: string;
+  online?: boolean;
+  last_ip?: string | null;
+  network?: {
+    upload_kbps?: number | null;
+    gateway_rtt?: number | null;
+    packet_loss?: number | null;
+    pps?: number | null;
+  };
+  attack?: {
+    deauth_pps?: number | null;
+    beacon_pps?: number | null;
+    probe_pps?: number | null;
+    rogue_ap_count?: number | null;
+    rogue_bssid?: string | null;
+    attacker_mac?: string | null;
+  };
+};
+
+type SecurityLogRow = {
+  id: number | string;
+  node_id?: number;
+  node_name?: string;
+  category?: string;
+  severity?: string;
+  metric_value?: string;
+  source_mac?: string;
+  attacker_mac?: string;
+  rogue_bssid?: string;
+  created_at?: string;
+  nodes?: { name?: string };
 };
 
 type UserRow = {
@@ -82,10 +122,15 @@ type VoucherRow = {
   mac_address: string | null;
 };
 
-type TabId = 'overview' | 'nodes' | 'users' | 'orders' | 'logs' | 'vouchers';
+type TabId = 'overview' | 'monitoring' | 'nodes' | 'users' | 'orders' | 'logs' | 'vouchers';
 
 const PLAN_W = 600;
 const PLAN_H = 340;
+
+function fmtNum(v: number | null | undefined, suffix = '') {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+  return `${Number(v).toLocaleString('id-ID')}${suffix}`;
+}
 
 export default function MasterAdminPage() {
   const router = useRouter();
@@ -94,6 +139,8 @@ export default function MasterAdminPage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [tab, setTab] = useState<TabId>('overview');
   const [nodes, setNodes] = useState<NodeRow[]>([]);
+  const [nodeMetrics, setNodeMetrics] = useState<NodeMetric[]>([]);
+  const [securityLogs, setSecurityLogs] = useState<SecurityLogRow[]>([]);
   const [usersList, setUsersList] = useState<UserRow[]>([]);
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
@@ -148,11 +195,12 @@ export default function MasterAdminPage() {
   };
 
   const loadAll = async () => {
-    const [ovRes, ordRes, nodesRes, usersRes] = await Promise.all([
+    const [ovRes, ordRes, nodesRes, usersRes, monRes] = await Promise.all([
       fetch('/api/admin/overview'),
       fetch('/api/orders'),
       fetch('/api/admin/nodes'),
       fetch('/api/admin/users'),
+      fetch('/api/admin/monitoring'),
     ]);
 
     if (ovRes.ok) {
@@ -168,6 +216,11 @@ export default function MasterAdminPage() {
     if (usersRes.ok) {
       const data = await usersRes.json();
       setUsersList(Array.isArray(data) ? data : data.users || []);
+    }
+    if (monRes.ok) {
+      const mon = await monRes.json();
+      setNodeMetrics(Array.isArray(mon.node_metrics) ? mon.node_metrics : []);
+      setSecurityLogs(Array.isArray(mon.security_logs) ? mon.security_logs : []);
     }
     if (ordRes.ok) setOrders(await ordRes.json());
   };
@@ -189,7 +242,7 @@ export default function MasterAdminPage() {
     setEditY(selectedNode.floor_plan_y ?? 80);
     setLatestToken(selectedNode.api_token ?? null);
     setManualToken('');
-  }, [selectedNodeId]);
+  }, [selectedNodeId, selectedNode]);
 
   async function updateOrder(id: number, action: 'pay' | 'reject') {
     const res = await fetch('/api/orders', {
@@ -393,11 +446,23 @@ export default function MasterAdminPage() {
     );
   }
 
-  const onlineCount = nodes.filter(
+  const onlineFromMetrics = nodeMetrics.filter((m) => Boolean(m.online)).length;
+  const onlineFromNodes = nodes.filter(
     (n) => n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000
   ).length;
-  const criticalCount = logs.filter((l) => l.severity === 'CRITICAL').length;
+  const onlineCount = nodeMetrics.length > 0 ? onlineFromMetrics : onlineFromNodes;
+  const totalNodesCount = nodeMetrics.length > 0 ? nodeMetrics.length : nodes.length;
+
+  const totalUploadKbps = nodeMetrics.reduce((acc, m) => acc + (Number(m.network?.upload_kbps) || 0), 0);
+  const peakDeauthPps = nodeMetrics.reduce(
+    (max, m) => Math.max(max, Number(m.attack?.deauth_pps) || 0),
+    0
+  );
+
+  const effectiveLogs = securityLogs.length > 0 ? securityLogs : logs;
+  const criticalCount = effectiveLogs.filter((l) => l.severity === 'CRITICAL').length;
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+
   const initials = user.name
     .split(/\s+/)
     .slice(0, 2)
@@ -406,6 +471,7 @@ export default function MasterAdminPage() {
 
   const navLabels: Record<TabId, string> = {
     overview: 'Dashboard AXEN',
+    monitoring: 'Monitoring Serangan & Kecepatan Jaringan',
     nodes: 'Manajemen Node & Denah',
     users: 'Kelola Akun (Admin / Mitra)',
     logs: 'Logs WIDS (P1)',
@@ -428,6 +494,7 @@ export default function MasterAdminPage() {
           icon: LayoutGrid,
           onClick: () => setTab('overview'),
           children: [
+            { id: 'monitoring', label: 'Monitoring Node', badge: nodeMetrics.length, onClick: () => setTab('monitoring') },
             { id: 'nodes', label: 'Node & Denah', badge: nodes.length, onClick: () => setTab('nodes') },
             { id: 'users', label: 'Kelola Akun', badge: usersList.length, onClick: () => setTab('users') },
             { id: 'logs', label: 'Logs WIDS', badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
@@ -435,6 +502,7 @@ export default function MasterAdminPage() {
             { id: 'vouchers', label: 'Vouchers', badge: vouchers.length, onClick: () => setTab('vouchers') },
           ],
         },
+        { id: 'monitoring-quick', label: 'Monitoring Node', icon: Activity, badge: nodeMetrics.length, onClick: () => setTab('monitoring') },
         { id: 'nodes-quick', label: 'Node & Denah', icon: MapPin, badge: nodes.length, onClick: () => setTab('nodes') },
         { id: 'users-quick', label: 'Kelola Akun', icon: Users, badge: usersList.length, onClick: () => setTab('users') },
         { id: 'logs-quick', label: 'Keamanan WIDS', icon: ShieldAlert, badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
@@ -443,7 +511,19 @@ export default function MasterAdminPage() {
       ]}
       secondaryLabel="NODES"
       secondaryItems={
-        nodes.length > 0
+        nodeMetrics.length > 0
+          ? nodeMetrics.slice(0, 4).map((m, idx) => {
+              const label = m.name || m.node_name || `Node ${m.node_id ?? idx + 1}`;
+              return {
+                id: String(m.node_id ?? m.id ?? idx),
+                label,
+                subtitle: m.online ? `${fmtNum(m.network?.upload_kbps, ' kbps')}` : 'Offline',
+                initials: label.slice(0, 2).toUpperCase(),
+                online: Boolean(m.online),
+                onClick: () => setTab('monitoring'),
+              };
+            })
+          : nodes.length > 0
           ? nodes.slice(0, 4).map((n) => {
               const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
               return {
@@ -458,7 +538,7 @@ export default function MasterAdminPage() {
                 },
               };
             })
-          : [{ id: 'node-empty', label: 'ESP-Router', subtitle: 'Menunggu node...', initials: 'ER', online: false, onClick: () => setTab('nodes') }]
+          : [{ id: 'node-empty', label: 'ESP-Router', subtitle: 'Menunggu node...', initials: 'ER', online: false, onClick: () => setTab('monitoring') }]
       }
       profile={{
         name: user.name,
@@ -486,7 +566,7 @@ export default function MasterAdminPage() {
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white">{navLabels[tab]}</h1>
             <p className="mt-0.5 text-xs text-slate-300/80">
-              Pemantauan real-time WIDS, manajemen node, akun, dan voucher AXEN.
+              Pemantauan real-time WIDS, telemetri jaringan per node, manajemen akun, dan voucher AXEN.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
@@ -501,11 +581,15 @@ export default function MasterAdminPage() {
         <div className="slab-3d mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 rounded-2xl px-5 py-3.5 text-xs font-semibold text-slate-300 anim-up anim-d1">
           <span className="inline-flex items-center gap-2">
             <Cpu className="h-4 w-4 text-sky-300" />
-            Node Online: <strong className="font-mono text-sm text-white tabular-nums">{onlineCount}/{nodes.length}</strong>
+            Node Online: <strong className="font-mono text-sm text-white tabular-nums">{onlineCount}/{totalNodesCount}</strong>
           </span>
           <span className="inline-flex items-center gap-2">
-            <Users className="h-4 w-4 text-indigo-300" />
-            Akun: <strong className="font-mono text-sm text-white tabular-nums">{usersList.length}</strong>
+            <Gauge className="h-4 w-4 text-cyan-300" />
+            Upload Total: <strong className="font-mono text-sm text-cyan-200 tabular-nums">{totalUploadKbps.toLocaleString('id-ID')} kbps</strong>
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <Activity className="h-4 w-4 text-amber-300" />
+            Peak Deauth: <strong className="font-mono text-sm text-amber-200 tabular-nums">{peakDeauthPps.toLocaleString('id-ID')} pps</strong>
           </span>
           <span className="inline-flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-rose-400" />
@@ -530,6 +614,177 @@ export default function MasterAdminPage() {
         )}
 
         <div key={tab} className="space-y-6 anim-spring">
+          {tab === 'monitoring' && (
+            <div className="space-y-6">
+              <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {nodeMetrics.length === 0 ? (
+                  <div className="slab-3d col-span-full rounded-3xl p-8 text-center text-xs text-slate-400">
+                    Belum ada telemetri node dari <code className="font-mono text-sky-300">GET /api/admin/monitoring</code>.
+                  </div>
+                ) : (
+                  nodeMetrics.map((m, idx) => {
+                    const id = m.node_id ?? m.id ?? idx;
+                    const title = m.name || m.node_name || `Node #${id}`;
+                    const rogueCount = Number(m.attack?.rogue_ap_count) || 0;
+                    const deauth = Number(m.attack?.deauth_pps) || 0;
+                    const underAttack = rogueCount > 0 || deauth > 0;
+                    return (
+                      <div
+                        key={id}
+                        className={`slab-3d rounded-3xl p-5 space-y-4 ${
+                          underAttack ? 'border-rose-400/35' : ''
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+                          <div>
+                            <div className="text-sm font-extrabold text-white">{title}</div>
+                            <div className="font-mono text-[10px] text-slate-400">
+                              {m.location || 'Lokasi belum diatur'} {m.last_ip ? `· ${m.last_ip}` : ''}
+                            </div>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                              m.online
+                                ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
+                                : 'border-white/15 bg-white/[0.05] text-slate-400'
+                            }`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${m.online ? 'bg-emerald-400' : 'bg-slate-500'}`} />
+                            {m.online ? 'Online' : 'Offline'}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-sky-300/90">
+                            Jaringan
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+                              <div className="text-[10px] text-slate-400">Upload</div>
+                              <div className="font-bold text-white">{fmtNum(m.network?.upload_kbps, ' kbps')}</div>
+                            </div>
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+                              <div className="text-[10px] text-slate-400">Gateway RTT</div>
+                              <div className="font-bold text-white">{fmtNum(m.network?.gateway_rtt, ' ms')}</div>
+                            </div>
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+                              <div className="text-[10px] text-slate-400">Packet Loss</div>
+                              <div className="font-bold text-white">{fmtNum(m.network?.packet_loss, '%')}</div>
+                            </div>
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+                              <div className="text-[10px] text-slate-400">PPS</div>
+                              <div className="font-bold text-white">{fmtNum(m.network?.pps)}</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-rose-300/90">
+                            Serangan (WIDS)
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
+                              <div className="text-[9px] text-slate-400">Deauth</div>
+                              <div className="font-bold text-rose-300">{fmtNum(m.attack?.deauth_pps)}</div>
+                            </div>
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
+                              <div className="text-[9px] text-slate-400">Beacon</div>
+                              <div className="font-bold text-amber-200">{fmtNum(m.attack?.beacon_pps)}</div>
+                            </div>
+                            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
+                              <div className="text-[9px] text-slate-400">Probe</div>
+                              <div className="font-bold text-sky-200">{fmtNum(m.attack?.probe_pps)}</div>
+                            </div>
+                          </div>
+                          <div className="mt-2.5 space-y-1 rounded-xl border border-white/10 bg-slate-950/35 px-3 py-2 font-mono text-[11px] text-slate-300">
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-400">Rogue AP</span>
+                              <span className={rogueCount > 0 ? 'font-bold text-rose-300' : 'text-slate-200'}>
+                                {rogueCount}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Rogue BSSID</span>
+                              <span className="truncate text-amber-200">{m.attack?.rogue_bssid || '-'}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-400">Attacker MAC</span>
+                              <span className="truncate text-rose-200">{m.attack?.attacker_mac || '-'}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </section>
+
+              <section className="slab-3d beam-border overflow-hidden rounded-3xl">
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
+                  <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                    <ShieldAlert className="h-4 w-4 text-rose-300" />
+                    Riwayat Insiden Keamanan (security_logs)
+                  </h2>
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">
+                    {securityLogs.length}
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-slate-950/35 text-[11px] uppercase tracking-wider text-slate-300/80">
+                        <th className="px-5 py-3 font-bold">Waktu</th>
+                        <th className="px-4 py-3 font-bold">Node</th>
+                        <th className="px-4 py-3 font-bold">Kategori</th>
+                        <th className="px-4 py-3 font-bold">Severity</th>
+                        <th className="px-4 py-3 font-bold">Metrik</th>
+                        <th className="px-4 py-3 font-bold">Attacker MAC</th>
+                        <th className="px-5 py-3 font-bold">Rogue BSSID</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.07]">
+                      {securityLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-5 py-8 text-center text-slate-400">
+                            Belum ada riwayat insiden serangan.
+                          </td>
+                        </tr>
+                      ) : (
+                        securityLogs.map((s) => (
+                          <tr key={s.id} className="hover:bg-sky-400/[0.06]">
+                            <td className="px-5 py-3.5 font-mono text-slate-300">
+                              {s.created_at ? new Date(s.created_at).toLocaleTimeString('id-ID') : '-'}
+                            </td>
+                            <td className="px-4 py-3.5 text-slate-100">
+                              {s.node_name || s.nodes?.name || (s.node_id ? `Node #${s.node_id}` : '-')}
+                            </td>
+                            <td className="px-4 py-3.5 font-bold text-white">{s.category || '-'}</td>
+                            <td className="px-4 py-3.5">
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                                  s.severity === 'CRITICAL'
+                                    ? 'border-rose-400/35 bg-rose-500/18 text-rose-300'
+                                    : 'border-amber-400/35 bg-amber-500/15 text-amber-300'
+                                }`}
+                              >
+                                {s.severity || 'INFO'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 font-mono text-sky-200">{s.metric_value || '-'}</td>
+                            <td className="px-4 py-3.5 font-mono text-rose-200">
+                              {s.attacker_mac || s.source_mac || '-'}
+                            </td>
+                            <td className="px-5 py-3.5 font-mono text-amber-200">{s.rogue_bssid || '-'}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          )}
+
           {tab === 'nodes' && (
             <div className="grid gap-6 xl:grid-cols-12">
               <div className="space-y-6 xl:col-span-7">
@@ -767,7 +1022,7 @@ export default function MasterAdminPage() {
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
                   <ShieldAlert className="h-4 w-4 text-sky-300" /> Log Serangan WIDS (Project 1 — AXEN)
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{logs.length}</span>
+                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{effectiveLogs.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -782,21 +1037,21 @@ export default function MasterAdminPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.07]">
-                    {logs.length === 0 ? (
+                    {effectiveLogs.length === 0 ? (
                       <tr><td colSpan={6} className="px-5 py-10 text-center text-slate-400">Belum ada log serangan.</td></tr>
                     ) : (
-                      logs.map((l) => (
+                      effectiveLogs.map((l) => (
                         <tr key={l.id} className="hover:bg-sky-400/[0.06]">
-                          <td className="px-5 py-3.5 font-mono text-slate-300">{new Date(l.created_at).toLocaleTimeString('id-ID')}</td>
-                          <td className="px-4 py-3.5 text-slate-100">{l.nodes?.name || '-'}</td>
-                          <td className="px-4 py-3.5 font-bold text-white">{l.category}</td>
+                          <td className="px-5 py-3.5 font-mono text-slate-300">{l.created_at ? new Date(l.created_at).toLocaleTimeString('id-ID') : '-'}</td>
+                          <td className="px-4 py-3.5 text-slate-100">{'node_name' in l && l.node_name ? l.node_name : l.nodes?.name || '-'}</td>
+                          <td className="px-4 py-3.5 font-bold text-white">{l.category || '-'}</td>
                           <td className="px-4 py-3.5">
                             <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${l.severity === 'CRITICAL' ? 'border-rose-400/35 bg-rose-500/18 text-rose-300' : 'border-amber-400/35 bg-amber-500/15 text-amber-300'}`}>
-                              {l.severity}
+                              {l.severity || 'INFO'}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-sky-200">{l.metric_value}</td>
-                          <td className="px-5 py-3.5 font-mono text-slate-300">{l.source_mac}</td>
+                          <td className="px-4 py-3.5 font-mono text-sky-200">{l.metric_value || '-'}</td>
+                          <td className="px-5 py-3.5 font-mono text-slate-300">{'attacker_mac' in l && l.attacker_mac ? l.attacker_mac : l.source_mac || '-'}</td>
                         </tr>
                       ))
                     )}
