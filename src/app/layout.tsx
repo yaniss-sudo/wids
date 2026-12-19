@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -11,10 +11,24 @@ export const metadata: Metadata = {
   description: "Portal voucher Wi-Fi instan dan dashboard monitoring jaringan AXEN.",
 };
 
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef3f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#07110f" },
+  ],
+};
+
+// Jalan sebelum React: terapkan tema tersimpan supaya tidak berkedip. Default = terang.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('axen-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${montserrat.variable} ${inter.variable} h-full antialiased dark`}>
-      <body className="min-h-full flex flex-col bg-[#07110f] font-sans text-slate-100 selection:bg-brand-400/30 selection:text-brand-100">
+    <html lang="id" data-theme="light" suppressHydrationWarning className={`${montserrat.variable} ${inter.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col font-sans selection:bg-brand-400/30">
         {children}
       </body>
     </html>

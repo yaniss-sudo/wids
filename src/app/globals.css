@@ -6,11 +6,6 @@
    Ember : oranye foto WiFi (#ff9b3d)  — dipakai untuk CTA & peringatan
    Tidak ada ungu / biru. */
 :root {
-  --ink: #07110f;
-  --panel: #0c1815;
-  --panel-2: #112220;
-  --line: rgba(170, 255, 215, 0.09);
-  --line-strong: rgba(170, 255, 215, 0.18);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-silk: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -20,6 +15,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
+  --color-white: #ffffff;
   --color-brand-50: #effff5;  --color-brand-100: #d6fbe5; --color-brand-200: #aef5cb;
   --color-brand-300: #7debaa; --color-brand-400: #3ddc84; --color-brand-500: #22c06b;
   --color-brand-600: #179a55; --color-brand-700: #157846; --color-brand-800: #14603a; --color-brand-900: #114f32;
@@ -28,17 +24,109 @@
   --color-ember-400: #ff9b3d; --color-ember-500: #f77f12; --color-ember-600: #d9620a;
   --color-ember-700: #b44a0c; --color-ember-900: #5e2a0c;
 
-  /* neutral bernuansa teal-hitam, menggantikan slate biru */
   --color-slate-100: #e8f3ee; --color-slate-200: #d3e4dc; --color-slate-300: #b4cbc1;
   --color-slate-400: #8aa39a; --color-slate-500: #657d74; --color-slate-600: #4a5f57;
   --color-slate-700: #33443e; --color-slate-800: #1c2a26; --color-slate-900: #0f1b18; --color-slate-950: #07110f;
 }
 
+/* ───────── TEMA ─────────
+   Default TERANG. Cara kerjanya: seluruh skala netral (white, slate-*) dan aksen
+   teks (brand/ember/rose/amber/emerald) dibalik lewat CSS variable, jadi semua
+   komponen lama otomatis ikut berganti tanpa diubah satu per satu.
+   `.scope-dark` memaksa satu area tetap gelap (foto hero, denah, halaman login). */
+:root {
+  color-scheme: light;
+  --ink: #eef3f0;
+  --panel: #ffffff;
+  --panel-2: #f6f9f7;
+  --line: rgba(11, 38, 28, 0.07);
+  --line-strong: rgba(11, 38, 28, 0.14);
+  --fg: #0d1f19;
+  --orb-o: 0.45;
+
+  --glass: rgba(255, 255, 255, 0.74);
+  --dock-bg: rgba(255, 255, 255, 0.82);
+  --dock-border: rgba(11, 38, 28, 0.07);
+  --dock-shadow: 0 24px 50px -24px rgba(15, 50, 36, 0.28), 0 2px 6px rgba(15, 50, 36, 0.05);
+  --sheet-bg: #fbfdfc;
+  --soft-shadow: 0 1px 2px rgba(15, 50, 36, 0.04), 0 14px 34px -16px rgba(15, 50, 36, 0.16);
+  --soft-shadow-hover: 0 2px 4px rgba(15, 50, 36, 0.05), 0 22px 44px -16px rgba(15, 50, 36, 0.24);
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --input-bg-focus: #ffffff;
+  --ghost-bg: rgba(11, 38, 28, 0.04);
+  --ghost-bg-hover: rgba(61, 220, 132, 0.12);
+  --pill-bg: rgba(61, 220, 132, 0.16);
+  --pill-border: rgba(23, 154, 85, 0.28);
+  --visual-a: #e6f6ed;
+  --visual-b: #fdf0e0;
+
+  --hero-ink: #0b1a15;
+  --hero-muted: #35524a;
+  --hero-line: rgba(11, 26, 21, 0.2);
+  --hero-hover: rgba(11, 26, 21, 0.05);
+
+  /* kebalikan skala netral */
+  --color-white: #0d1f19;
+  --color-slate-100: #12261f; --color-slate-200: #1f3a31; --color-slate-300: #33524a;
+  --color-slate-400: #4d6a60; --color-slate-500: #7b938a; --color-slate-600: #9db3aa;
+  --color-slate-700: #cbd9d2; --color-slate-800: #dde8e2; --color-slate-900: #e9f1ed; --color-slate-950: #f3f7f4;
+  /* aksen teks lebih tua supaya terbaca di latar putih */
+  --color-brand-100: #114f32; --color-brand-200: #14603a; --color-brand-300: #157846;
+  --color-ember-200: #b44a0c; --color-ember-300: #c4560c;
+  --color-rose-200: #9f1239; --color-rose-300: #be123c;
+  --color-amber-200: #92400e; --color-amber-300: #b45309;
+  --color-emerald-200: #047857; --color-emerald-300: #059669;
+}
+
+html[data-theme="dark"],
+.scope-dark {
+  color-scheme: dark;
+  --ink: #07110f;
+  --panel: #0c1815;
+  --panel-2: #112220;
+  --line: rgba(170, 255, 215, 0.09);
+  --line-strong: rgba(170, 255, 215, 0.18);
+  --fg: #e8f3ee;
+  --orb-o: 1;
+
+  --glass: rgba(10, 21, 18, 0.72);
+  --dock-bg: linear-gradient(180deg, rgba(18, 26, 23, 0.94), rgba(6, 10, 9, 0.96));
+  --dock-border: rgba(255, 255, 255, 0.1);
+  --dock-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  --sheet-bg: #0b1613;
+  --soft-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 36px -24px rgba(0, 0, 0, 0.8);
+  --soft-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 44px -22px rgba(0, 0, 0, 0.9);
+  --input-bg: rgba(4, 12, 10, 0.7);
+  --input-bg-focus: rgba(4, 12, 10, 0.9);
+  --ghost-bg: rgba(255, 255, 255, 0.04);
+  --ghost-bg-hover: rgba(61, 220, 132, 0.08);
+  --pill-bg: transparent;
+  --pill-border: transparent;
+  --visual-a: rgba(61, 220, 132, 0.1);
+  --visual-b: rgba(255, 155, 61, 0.07);
+
+  --hero-ink: #eaf5f0;
+  --hero-muted: #9db8ad;
+  --hero-line: rgba(255, 255, 255, 0.2);
+  --hero-hover: rgba(255, 255, 255, 0.06);
+
+  --color-white: #ffffff;
+  --color-slate-100: #e8f3ee; --color-slate-200: #d3e4dc; --color-slate-300: #b4cbc1;
+  --color-slate-400: #8aa39a; --color-slate-500: #657d74; --color-slate-600: #4a5f57;
+  --color-slate-700: #33443e; --color-slate-800: #1c2a26; --color-slate-900: #0f1b18; --color-slate-950: #07110f;
+  --color-brand-100: #d6fbe5; --color-brand-200: #aef5cb; --color-brand-300: #7debaa;
+  --color-ember-200: #ffd0a1; --color-ember-300: #ffb56b;
+  --color-rose-200: #fecdd3; --color-rose-300: #fda4af;
+  --color-amber-200: #fde68a; --color-amber-300: #fcd34d;
+  --color-emerald-200: #a7f3d0; --color-emerald-300: #6ee7b7;
+}
+.scope-dark { color: var(--fg); }
+
 @layer base {
-  html { scroll-behavior: smooth; color-scheme: dark; }
+  html { scroll-behavior: smooth; }
   body {
     background: var(--ink);
-    color: #e8f3ee;
+    color: var(--fg);
     font-family: var(--font-sans);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -47,15 +135,15 @@
   ::selection { background: rgba(61, 220, 132, 0.3); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--ink); }
-  ::-webkit-scrollbar-thumb { background: rgba(170, 255, 215, 0.16); border-radius: 9999px; border: 2px solid var(--ink); }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(170, 255, 215, 0.3); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9999px; border: 2px solid var(--ink); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(61, 220, 132, 0.4); }
   :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; }
 }
 
 @layer components {
   .sidebar-ease { transition-timing-function: var(--ease-silk); }
 
-  /* Latar halaman dasbor: gelap rata + satu cahaya hijau lembut */
+  /* Latar halaman: satu cahaya hijau lembut + satu hangat */
   .scene-bg {
     background:
       radial-gradient(ellipse 60% 40% at 85% -10%, rgba(61, 220, 132, 0.10), transparent 70%),
@@ -64,34 +152,34 @@
   }
   .perspective-grid { display: none; }
 
-  /* Permukaan */
+  /* Permukaan kaca (navbar, dock, sheet) */
   .glass-nav, .glass-dock {
-    background: rgba(10, 21, 18, 0.72);
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-    backdrop-filter: blur(22px) saturate(140%);
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--dock-border);
+    box-shadow: var(--dock-shadow);
   }
-  .glass-dock {
-    background: linear-gradient(180deg, rgba(18, 26, 23, 0.94), rgba(6, 10, 9, 0.96));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  .glass-dock { background: var(--dock-bg); }
+  .sheet-surface {
+    background: var(--sheet-bg);
+    border: 1px solid var(--dock-border);
+    box-shadow: 0 -30px 70px -30px rgba(0, 0, 0, 0.35);
   }
 
   .slab-3d, .slab-3d-hero, .slab-3d-selected {
     background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
     border: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 36px -24px rgba(0, 0, 0, 0.8);
-    transition: border-color 0.25s var(--ease-soft), transform 0.25s var(--ease-soft);
+    box-shadow: var(--soft-shadow);
+    transition: border-color .5s var(--ease-soft), transform .5s var(--ease-soft), box-shadow .5s var(--ease-soft), background-color .5s;
   }
-  .slab-3d-hero { background: linear-gradient(160deg, #132926 0%, var(--panel) 60%); }
+  .slab-3d-hero { background: linear-gradient(160deg, var(--panel-2) 0%, var(--panel) 60%); }
   .slab-3d-selected {
     border-color: rgba(61, 220, 132, 0.55);
     background: linear-gradient(180deg, rgba(61, 220, 132, 0.10) 0%, var(--panel) 70%);
     box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.15), 0 20px 40px -22px rgba(61, 220, 132, 0.35);
   }
 
-  /* "beam-border" sekarang hanya garis cahaya statis di tepi atas */
   .beam-border { position: relative; }
   .beam-border::before {
     content: ""; position: absolute; left: 12%; right: 12%; top: -1px; height: 1px; z-index: 3;
@@ -105,7 +193,7 @@
     background: linear-gradient(180deg, #4ee592 0%, #2fcf78 100%);
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: 0 10px 24px -10px rgba(61, 220, 132, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    transition: transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft), filter 0.2s;
+    transition: transform .45s var(--ease-soft), box-shadow .45s var(--ease-soft), filter .3s;
   }
   .btn-3d:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 14px 30px -10px rgba(61, 220, 132, 0.65), inset 0 1px 0 rgba(255,255,255,.45); }
   .btn-3d:active { transform: translateY(1px); }
@@ -114,42 +202,48 @@
     color: #1d0e02;
     background: linear-gradient(180deg, #ffae5c 0%, #ff8a1f 100%);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 10px 24px -10px rgba(255, 155, 61, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    transition: transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft), filter 0.2s;
+    box-shadow: 0 10px 24px -12px rgba(255, 155, 61, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform .45s var(--ease-soft), box-shadow .45s var(--ease-soft), filter .3s;
   }
   .btn-ember:hover { transform: translateY(-1px); filter: brightness(1.05); }
   .btn-ember:active { transform: translateY(1px); }
   .btn-3d-ghost {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--ghost-bg);
     border: 1px solid var(--line-strong);
-    transition: background-color 0.2s, border-color 0.2s, transform 0.25s var(--ease-soft);
+    transition: background-color .4s var(--ease-soft), border-color .4s, transform .45s var(--ease-soft);
   }
-  .btn-3d-ghost:hover { background: rgba(61, 220, 132, 0.08); border-color: rgba(61, 220, 132, 0.4); }
+  .btn-3d-ghost:hover { background: var(--ghost-bg-hover); border-color: rgba(61, 220, 132, 0.45); }
 
   .keycap-3d {
     background: rgba(61, 220, 132, 0.12);
     border: 1px solid rgba(61, 220, 132, 0.28);
   }
-  /* Tile aktif ala dock referensi: isi gelap, bingkai krom berkilau */
+  /* Item aktif: gelap = tile berbingkai krom, terang = pil hijau lembut */
   .nav-pill-active {
-    border: 1.5px solid transparent;
+    border: 1.5px solid var(--pill-border);
+    background: var(--pill-bg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  html[data-theme="dark"] .nav-pill-active,
+  .scope-dark .nav-pill-active {
+    border-color: transparent;
     background:
       linear-gradient(160deg, #101a17, #070d0b) padding-box,
       conic-gradient(from 200deg, #ffffff, #8c9a94 18%, #3ddc84 34%, #1a2622 48%, #ffb56b 64%, #ffffff 80%, #6b7a74 92%, #ffffff) border-box;
     box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.9), 0 0 18px -4px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
-  .sidebar-tooltip { background: #0b1714; border: 1px solid var(--line-strong); }
+  .sidebar-tooltip { background: var(--panel); border: 1px solid var(--line-strong); }
 
   .input-3d {
-    background: rgba(4, 12, 10, 0.7);
+    background: var(--input-bg);
     border: 1px solid var(--line);
-    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    transition: border-color .35s, box-shadow .35s, background-color .35s;
   }
-  .input-3d:focus { border-color: rgba(61, 220, 132, 0.65); box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.14); background: rgba(4, 12, 10, 0.9); }
+  .input-3d:focus, .input-3d:focus-within { border-color: rgba(61, 220, 132, 0.65); box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.14); background: var(--input-bg-focus); }
 
   .tilt-glare { background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 20%), var(--glare-color, rgba(120,235,170,.16)), transparent 60%); }
 
-  /* Kaca (referensi login) */
+  /* Kaca di atas foto (login, hero) — selalu terang di atas gelap */
   .glass-card {
     background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -157,8 +251,6 @@
     backdrop-filter: blur(20px) saturate(130%);
     box-shadow: 0 30px 60px -28px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.18);
   }
-
-  /* Login: kaca terang bernuansa putih, tombol oranye → hijau */
   .glass-login {
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.07));
     border: 1px solid rgba(255, 255, 255, 0.34);
@@ -182,21 +274,98 @@
   }
   .input-login:focus { border-color: rgba(255, 190, 120, 0.9); background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 4px rgba(255, 155, 61, 0.18); }
 
-  /* Navbar landing: transparan → kaca saat discroll */
-  .site-nav { transition: background-color .35s var(--ease-soft), border-color .35s, padding .35s var(--ease-soft), backdrop-filter .35s; border-bottom: 1px solid transparent; }
+  .site-nav { transition-property: transform, background-color, border-color, backdrop-filter; transition-duration: .4s; transition-timing-function: var(--ease-soft); border-bottom: 1px solid transparent; }
   .site-nav[data-scrolled="true"] {
-    background: rgba(7, 17, 15, 0.78); border-color: var(--line);
+    background: var(--glass); border-color: var(--line);
     -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
   }
   .site-nav[data-hidden="true"] { transform: translateY(-110%); }
-  .site-nav { transition-property: transform, background-color, border-color, backdrop-filter; transition-duration: .4s; transition-timing-function: var(--ease-soft); }
 
-  /* Reveal saat scroll */
-  [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease-soft), transform .7s var(--ease-soft); transition-delay: var(--d, 0ms); }
+  /* Reveal saat scroll: pelan dan lembut */
+  [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft); transition-delay: var(--d, 0ms); }
   [data-reveal].is-in { opacity: 1; transform: none; }
 
-  .step-line-track { background: rgba(170, 255, 215, 0.1); }
+  .step-line-track { background: var(--line-strong); }
   .step-line-fill { background: linear-gradient(90deg, #3ddc84, #ff9b3d); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .15s linear; }
+
+  /* ── Hero: permukaan mengikuti tema ── */
+  .hero-surface { background: var(--ink); color: var(--hero-ink); }
+  .hero-ink { color: var(--hero-ink); }
+  .hero-muted { color: var(--hero-muted); }
+  .hero-outline { border: 1px solid var(--hero-line); color: var(--hero-ink); transition: background-color .4s var(--ease-soft); }
+  .hero-outline:hover { background: var(--hero-hover); }
+
+  /* ── Tombol ikon bulat (navbar HP) ── */
+  .icon-btn {
+    display: inline-flex; height: 2.25rem; width: 2.25rem; flex-shrink: 0; align-items: center; justify-content: center;
+    border-radius: 9999px; color: var(--color-slate-300);
+    transition: background-color .4s var(--ease-soft), color .3s, transform .4s var(--ease-soft);
+  }
+  .icon-btn:hover { background: var(--ghost-bg-hover); color: var(--color-white); }
+  .icon-btn:active { transform: scale(.92); }
+
+  /* ── Toggle tema: matahari ↔ bulan ── */
+  .theme-icon { transition: transform .7s var(--ease-soft), opacity .5s var(--ease-soft); }
+  html[data-theme="dark"] .theme-sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+  html:not([data-theme="dark"]) .theme-moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+  .theme-switch { position: relative; height: 1.25rem; width: 2.25rem; border-radius: 9999px; background: var(--line-strong); transition: background-color .6s var(--ease-soft); }
+  .theme-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; height: 1rem; width: 1rem; border-radius: 9999px;
+    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: transform .6s var(--ease-soft);
+  }
+  html[data-theme="dark"] .theme-switch { background: var(--color-brand-500); }
+  html[data-theme="dark"] .theme-switch::after { transform: translateX(1rem); }
+
+  /* ── Navbar bawah (HP) ── */
+  .tabbar-item { transition: color .5s var(--ease-soft), transform .4s var(--ease-soft); -webkit-tap-highlight-color: transparent; }
+  .tabbar-item:active { transform: scale(.94); }
+  .tabbar-indicator {
+    background: rgba(61, 220, 132, 0.16);
+    transition: transform .7s var(--ease-silk), opacity .4s, width .5s;
+  }
+  html[data-theme="dark"] .tabbar-indicator { background: rgba(61, 220, 132, 0.14); box-shadow: inset 0 0 0 1px rgba(61, 220, 132, 0.2); }
+
+  /* ── Carousel paket ── */
+  .rail { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .rail::-webkit-scrollbar { display: none; }
+  @media (max-width: 767px) {
+    .rail { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%); }
+  }
+  .pkg-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: var(--soft-shadow);
+    transition: transform .6s var(--ease-soft), box-shadow .6s var(--ease-soft), border-color .5s, background-color .5s;
+  }
+  .pkg-card:hover { transform: translateY(-3px); box-shadow: var(--soft-shadow-hover); }
+  .pkg-card[aria-pressed="true"] {
+    border-color: rgba(61, 220, 132, 0.6);
+    box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.12), var(--soft-shadow);
+  }
+  .pkg-visual { background: linear-gradient(135deg, var(--visual-a), var(--visual-b)); transition: background .5s; }
+  .pkg-dot { transition: width .5s var(--ease-soft), background-color .4s, opacity .4s; }
+}
+
+/* ───────── Transisi tema: swipe lembut ─────────
+   View Transitions API: tema baru "menyapu" dari kiri ke kanan dengan tepi
+   yang memudar (mask gradient), bukan potongan tajam. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) {
+  z-index: 2;
+  animation: themeSwipe 1150ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  -webkit-mask-image: linear-gradient(100deg, #000 0%, #000 36%, transparent 64%, transparent 100%);
+  mask-image: linear-gradient(100deg, #000 0%, #000 36%, transparent 64%, transparent 100%);
+  -webkit-mask-size: 320% 100%; mask-size: 320% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+@keyframes themeSwipe {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to   { -webkit-mask-position: 0% 0;   mask-position: 0% 0; }
+}
+/* Cadangan untuk browser tanpa View Transitions: pudar warna pelan */
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .7s var(--ease-soft), border-color .7s var(--ease-soft), color .7s var(--ease-soft), fill .7s, stroke .7s, box-shadow .7s var(--ease-soft) !important;
 }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

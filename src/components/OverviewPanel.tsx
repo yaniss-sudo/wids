@@ -126,7 +126,7 @@ export function OverviewPanel({ onlineCount, totalNodes, criticalCount, waves, p
                   <XAxis dataKey="t" tick={{ fill: '#657d74', fontSize: 10 }} tickLine={false} axisLine={false} minTickGap={36} />
                   <YAxis yAxisId="l" tick={{ fill: '#657d74', fontSize: 10 }} tickLine={false} axisLine={false} />
                   <YAxis yAxisId="r" orientation="right" hide />
-                  <Tooltip contentStyle={{ background: '#0b1714', border: '1px solid rgba(170,255,215,.18)', borderRadius: 12, fontSize: 12 }} labelStyle={{ color: '#b4cbc1' }} />
+                  <Tooltip contentStyle={{ background: 'var(--panel)', color: 'var(--fg)', border: '1px solid var(--line-strong)', borderRadius: 12, fontSize: 12 }} labelStyle={{ color: 'var(--fg)' }} />
                   <Line yAxisId="l" type="monotone" dataKey="upload" name="Upload" stroke="#3ddc84" strokeWidth={2} dot={false} isAnimationActive />
                   <Line yAxisId="r" type="monotone" dataKey="deauth" name="Deauth" stroke="#ff9b3d" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive />
                 </LineChart>

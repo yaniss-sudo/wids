@@ -40,7 +40,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+    <div className="scope-dark relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/img/kucing-jahe.jpg" alt="" className="anim-drift absolute inset-0 -z-30 h-full w-full object-cover object-[50%_30%] saturate-[1.15]" />
       {/* lapisan warna: hijau dari kiri-bawah, oranye hangat dari kanan-atas, putih lembut di tengah */}

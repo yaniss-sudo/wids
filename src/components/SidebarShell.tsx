@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, ReactNode } from 'react';
 import Link from 'next/link';
 import { LogoMark } from './Logo';
+import { ThemeRow, ThemeToggle } from './ThemeToggle';
 import {
   Search,
   ChevronRight,
@@ -11,7 +12,7 @@ import {
   ChevronUp,
   Pin,
   PinOff,
-  Menu,
+  MoreHorizontal,
   X,
   Plus,
 } from 'lucide-react';
@@ -91,6 +92,8 @@ type SidebarShellProps = {
   miniStatusLabel?: string;
   footerActions?: SidebarFooterAction[];
   mobileRightSlot?: ReactNode;
+  /** Pencarian di navbar atas (HP). Kalau kosong, pencarian memfilter menu. */
+  mobileSearch?: { value: string; onChange: (v: string) => void; placeholder?: string };
   onBrandClick?: () => void;
   children: ReactNode;
 };
@@ -110,6 +113,7 @@ export function SidebarShell({
   statusCard,
   footerActions = [],
   mobileRightSlot,
+  mobileSearch,
   onBrandClick,
   children,
 }: SidebarShellProps) {
@@ -252,6 +256,7 @@ export function SidebarShell({
         searchInputRef.current?.blur();
         setSearchFocused(false);
         setProfileMenuOpen(false);
+        setMobileOpen(false);
         if (!pinned) setHovered(false);
       }
     };
@@ -269,6 +274,13 @@ export function SidebarShell({
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileOpen]);
 
   const toggleGroup = (id: string) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -394,7 +406,7 @@ export function SidebarShell({
                 }`}
               />
               {!isOpen && hasAnyBadge && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-400 ring-2 ring-[#0d1a16]" />
+                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-400 ring-2 ring-[var(--panel)]" />
               )}
             </span>
           );
@@ -718,7 +730,7 @@ export function SidebarShell({
             ) : ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
             {profile.online !== undefined && (
               <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0d1a16] ${
+                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--panel)] ${
                   profile.online ? 'bg-emerald-400' : 'bg-slate-500'
                 }`}
               />
@@ -839,7 +851,7 @@ export function SidebarShell({
               <img src={profile.avatarSrc} alt={profile.name} className="h-full w-full rounded-full object-cover" />
             ) : ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
                 {profile.online && (
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0d1a16]" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--panel)]" />
                 )}
               </span>
               <div className="min-w-0">
@@ -879,9 +891,27 @@ export function SidebarShell({
     );
   };
 
+  // ── navbar bawah: maksimal 5 slot; kalau menu lebih banyak, slot terakhir = "Lainnya"
+  const MAX_SLOTS = 5;
+  const overflow = items.length > MAX_SLOTS;
+  const barItems = overflow ? items.slice(0, MAX_SLOTS - 1) : items;
+  const slots = barItems.length + (overflow ? 1 : 0);
+  const foundIdx = barItems.findIndex((it) => isParentActive(it));
+  const activeSlot = foundIdx >= 0 ? foundIdx : overflow ? barItems.length : -1;
+
+  const mobileQueryValue = mobileSearch ? mobileSearch.value : query;
+  const onMobileSearch = (v: string) => {
+    if (mobileSearch) {
+      mobileSearch.onChange(v);
+    } else {
+      setQuery(v);
+      if (v.trim()) setMobileOpen(true);
+    }
+  };
+
   return (
     <div className="scene-bg relative flex min-h-screen overflow-x-clip text-slate-100">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ opacity: 'var(--orb-o)' }}>
         <div className="perspective-grid absolute inset-x-[-20%] top-[28%] h-[78%]" />
         <div className="orb-drift-a absolute -left-24 top-10 h-96 w-96 rounded-full bg-brand-500/18 blur-[115px]" />
         <div className="orb-drift-b absolute -right-24 top-36 h-[440px] w-[440px] rounded-full bg-ember-500/20 blur-[125px]" />
@@ -1063,7 +1093,7 @@ export function SidebarShell({
                           <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-brand-200">
                             {s.initials}
                             <span
-                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d1a16] ${
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[var(--panel)] ${
                                 s.online === false ? 'bg-slate-500' : 'bg-emerald-400'
                               }`}
                             />
@@ -1091,63 +1121,53 @@ export function SidebarShell({
             </div>
 
             {/* Profil / Footer Bawah */}
-            <div className="border-t border-white/10 px-4 pb-3.5 pt-3">{renderDesktopFooter()}</div>
+            <div className="space-y-2.5 border-t border-white/10 px-4 pb-3.5 pt-3">
+              <ThemeRow open={isOpen} />
+              {renderDesktopFooter()}
+            </div>
           </div>
         </div>
       </aside>
 
-      {/* Drawer Mobile */}
+      {/* ───────── HP: sheet menu (naik dari bawah) ───────── */}
       <div
         onClick={() => setMobileOpen(false)}
         aria-hidden="true"
-        className={`fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm transition-opacity duration-500 md:hidden ${
+        className={`fixed inset-0 z-[55] bg-slate-950/30 backdrop-blur-[3px] transition-opacity duration-[600ms] md:hidden ${
           mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
       <aside
         aria-hidden={!mobileOpen}
-        className={`glass-dock fixed inset-y-3 left-3 z-50 flex w-[272px] max-w-[84vw] flex-col rounded-[26px] p-4 transition-[transform,opacity] duration-[520ms] sidebar-ease md:hidden ${
-          mobileOpen
-            ? 'pointer-events-auto translate-x-0 opacity-100'
-            : 'pointer-events-none -translate-x-[112%] opacity-0'
+        aria-label="Menu lengkap"
+        className={`sheet-surface fixed inset-x-0 bottom-0 z-[60] flex max-h-[78svh] flex-col rounded-t-[32px] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-[650ms] sidebar-ease md:hidden ${
+          mobileOpen ? 'pointer-events-auto translate-y-0' : 'pointer-events-none translate-y-full'
         }`}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Tutup menu"
+          className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-white/20"
+        />
+        <div className="flex items-center justify-between gap-2 pb-3">
           <Link href={brandHref} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-            <LogoMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
+            <LogoMark className="h-8 w-8 shrink-0" />
             <div>
               <div className="text-sm font-extrabold leading-tight text-white">
                 AXEN <span className="font-bold italic text-slate-200">WiFi</span>
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300">
-                {brandSubtitle}
-              </div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300">{brandSubtitle}</div>
             </div>
           </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Tutup menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 hover:text-white"
-          >
+          <button type="button" onClick={() => setMobileOpen(false)} aria-label="Tutup menu" className="icon-btn border border-white/10">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="input-3d mt-3.5 flex items-center gap-2 rounded-xl px-3 py-2">
-          <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={searchPlaceholder}
-            className="w-full min-w-0 bg-transparent text-xs text-white placeholder-slate-400 outline-none"
-          />
-        </div>
-
-        <div className="mt-4 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400/75">
-            {sectionLabel}
+            {q ? `Hasil untuk “${query.trim()}”` : sectionLabel}
           </div>
           {renderMobileItems()}
 
@@ -1159,19 +1179,17 @@ export function SidebarShell({
               <div className="space-y-1">
                 {filteredSecondary.map((s) => (
                   <div key={s.id} className="flex items-center gap-2.5 px-2 py-1.5">
-                    <span className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-brand-200">
+                    <span className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[10px] font-bold text-brand-300">
                       {s.initials}
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d1a16] ${
+                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[var(--panel)] ${
                           s.online === false ? 'bg-slate-500' : 'bg-emerald-400'
                         }`}
                       />
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-xs font-semibold text-slate-200">{s.label}</div>
-                      {s.subtitle && (
-                        <div className="truncate font-mono text-[10px] text-slate-400">{s.subtitle}</div>
-                      )}
+                      {s.subtitle && <div className="truncate font-mono text-[10px] text-slate-400">{s.subtitle}</div>}
                     </div>
                   </div>
                 ))}
@@ -1180,30 +1198,120 @@ export function SidebarShell({
           )}
         </div>
 
-        <div className="mt-3 border-t border-white/10 pt-3">{renderMobileFooter()}</div>
+        <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+          <ThemeRow open />
+          {renderMobileFooter()}
+        </div>
       </aside>
 
-      {/* Kolom Konten Utama */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 px-4 pt-3 md:hidden anim-up">
-          <div className="glass-nav flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Buka menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-brand-200 hover:bg-white/[0.1]"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-              <Link href={brandHref} className="flex items-center gap-2 font-bold tracking-tight text-white">
-                <LogoMark className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
-                <span className="text-sm tracking-wide">
-                  AXEN <span className="font-bold italic text-slate-200">WiFi</span>
+      {/* ───────── HP: navbar bawah minimalis ───────── */}
+      <nav
+        aria-label="Navigasi utama"
+        className="glass-dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-[28px] md:hidden"
+      >
+        <div className="relative grid p-1.5" style={{ gridTemplateColumns: `repeat(${slots}, minmax(0, 1fr))` }}>
+          <span
+            aria-hidden
+            className="tabbar-indicator pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[22px]"
+            style={{
+              width: `calc((100% - 12px) / ${slots})`,
+              transform: `translateX(${Math.max(activeSlot, 0) * 100}%)`,
+              opacity: activeSlot < 0 ? 0 : 1,
+            }}
+          />
+          {barItems.map((item, i) => {
+            const Icon = item.icon;
+            const on = activeSlot === i;
+            const cls = `tabbar-item relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 rounded-[22px] px-0.5 py-2 text-[10px] font-semibold leading-none ${
+              on ? 'text-brand-300' : 'text-slate-400'
+            }`;
+            const inner = (
+              <>
+                <span className="relative">
+                  <Icon strokeWidth={on ? 2 : 1.6} className="h-[21px] w-[21px] transition-all duration-500" />
+                  {item.badge || item.children?.some((c) => c.badge) ? (
+                    <span className="absolute -right-1 -top-0.5 h-1.5 w-1.5 rounded-full bg-ember-400 ring-2 ring-[var(--panel)]" />
+                  ) : null}
                 </span>
-              </Link>
-            </div>
-            <div className="flex items-center gap-2">{mobileRightSlot}</div>
+                <span className="max-w-full truncate">{item.label}</span>
+              </>
+            );
+            const hasKids = Boolean(item.children?.length);
+            if (hasKids) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={on ? 'page' : undefined}
+                  onClick={() => {
+                    item.onClick?.();
+                    setOpenGroups((prev) => ({ ...prev, [item.id]: true }));
+                    setMobileOpen(true);
+                  }}
+                  className={cls}
+                >
+                  {inner}
+                </button>
+              );
+            }
+            return item.href ? (
+              <a key={item.id} href={item.href} aria-current={on ? 'page' : undefined} onClick={item.onClick} className={cls}>
+                {inner}
+              </a>
+            ) : (
+              <button key={item.id} type="button" aria-current={on ? 'page' : undefined} onClick={item.onClick} className={cls}>
+                {inner}
+              </button>
+            );
+          })}
+          {overflow && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-expanded={mobileOpen}
+              className={`tabbar-item relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 rounded-[22px] px-0.5 py-2 text-[10px] font-semibold leading-none ${
+                activeSlot === barItems.length ? 'text-brand-300' : 'text-slate-400'
+              }`}
+            >
+              <MoreHorizontal strokeWidth={1.6} className="h-[21px] w-[21px]" />
+              <span>Lainnya</span>
+            </button>
+          )}
+        </div>
+      </nav>
+
+      {/* Kolom Konten Utama */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0">
+        {/* HP: navbar atas = logo · pencarian · tema · aksi */}
+        <header className="sticky top-0 z-30 px-3 pb-2 pt-[max(0.625rem,env(safe-area-inset-top))] md:hidden">
+          <div className="glass-nav flex items-center gap-1.5 rounded-full p-1.5">
+            <Link href={brandHref} onClick={onBrandClick} aria-label="Beranda" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+              <LogoMark className="h-8 w-8" />
+            </Link>
+            <label className="relative flex h-9 min-w-0 flex-1 items-center">
+              <span className="sr-only">Cari</span>
+              <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+              <input
+                type="search"
+                value={mobileQueryValue}
+                onChange={(e) => onMobileSearch(e.target.value)}
+                placeholder={mobileSearch?.placeholder ?? searchPlaceholder}
+                enterKeyHint="search"
+                className="h-full w-full min-w-0 rounded-full bg-white/[0.06] pl-9 pr-8 text-[16px] text-white placeholder-slate-500 outline-none transition-colors duration-300 focus:bg-white/[0.1] [&::-webkit-search-cancel-button]:hidden"
+              />
+              {mobileQueryValue && (
+                <button
+                  type="button"
+                  onClick={() => onMobileSearch('')}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-slate-300"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </label>
+            <ThemeToggle />
+            {mobileRightSlot}
           </div>
         </header>
 

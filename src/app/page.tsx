@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   Wifi, ArrowRight, Clock, ShieldCheck, Search, ShoppingBag, CreditCard, Check, Zap, LogIn,
   ReceiptText, Smartphone, KeyRound, Home, ListOrdered, Package, Users, ChevronRight,
-  Settings, Server, Database, Palette, LayoutDashboard, Sparkles, Lock,
+  Settings, Server, Database, Palette, LayoutDashboard, Sparkles, Lock, X,
 } from 'lucide-react';
 import { SidebarShell } from '../components/SidebarShell';
 import { CatBrush } from '../components/CatBrush';
@@ -59,6 +59,7 @@ export default function ShopPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
 
   const [packages, setPackages] = useState<Pkg[]>(DEFAULT_PACKAGES);
   const [selected, setSelected] = useState<Pkg | null>(null);
@@ -71,6 +72,7 @@ export default function ShopPage() {
   const [trackCode, setTrackCode] = useState('');
   const [progress, setProgress] = useState(0);
   const [stepP, setStepP] = useState(0);
+  const [railIdx, setRailIdx] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -130,6 +132,35 @@ export default function ShopPage() {
     const t = setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
     return () => clearTimeout(t);
   }, [selected]);
+
+  // Pencarian di navbar atas (HP) memfilter paket; saat mulai mengetik, lompat ke daftar paket
+  function handleSearch(v: string) {
+    if (!search && v) document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setSearch(v);
+    setRailIdx(0);
+    railRef.current?.scrollTo({ left: 0 });
+  }
+
+  // Indikator titik carousel: kartu yang paling dekat dengan tengah rail
+  function onRailScroll() {
+    const el = railRef.current;
+    if (!el) return;
+    const kids = Array.from(el.children) as HTMLElement[];
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestD = Infinity;
+    kids.forEach((k, i) => {
+      const d = Math.abs(k.offsetLeft + k.offsetWidth / 2 - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    setRailIdx(best);
+  }
+
+  function goToCard(i: number) {
+    const el = railRef.current;
+    const kid = el?.children[i] as HTMLElement | undefined;
+    if (el && kid) el.scrollTo({ left: kid.offsetLeft - (el.clientWidth - kid.offsetWidth) / 2, behavior: 'smooth' });
+  }
 
   const filtered = packages.filter((p) => `${p.name} ${p.description ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   const perHour = (p: Pkg) => p.price / (p.duration_minutes / 60);
@@ -200,9 +231,10 @@ export default function ShopPage() {
         </div>
       }
       footerActions={[{ id: 'login', label: 'Masuk', href: '/login', icon: LogIn }]}
+      mobileSearch={{ value: search, onChange: handleSearch, placeholder: 'Cari paket atau durasi' }}
       mobileRightSlot={
-        <Link href="/login" className="btn-3d-ghost inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-100">
-          <LogIn className="h-3.5 w-3.5 text-brand-300" /> Masuk
+        <Link href="/login" aria-label="Masuk" title="Masuk" className="icon-btn text-brand-300">
+          <LogIn className="h-[18px] w-[18px]" strokeWidth={1.7} />
         </Link>
       }
     >
@@ -211,9 +243,10 @@ export default function ShopPage() {
       </div>
 
       <main className="min-w-0 flex-1">
-        {/* HERO — kiri terang, kanan gelap (mengikuti referensi) */}
-        <section id="beranda" ref={heroRef} className="relative isolate min-h-[100svh] scroll-mt-0 overflow-hidden bg-[#eef3f0] text-[#0b1a15]">
-          {/* area gelap kanan: dua lingkaran besar + foto WiFi */}
+        {/* HERO — teks di kiri, foto kucing di dalam lingkaran gelap di kanan.
+            Di HP susunannya sama: teks di atas, lalu panel gelap berlingkaran yang sama. */}
+        <section id="beranda" ref={heroRef} className="hero-surface relative isolate scroll-mt-0 overflow-hidden lg:min-h-[100svh]">
+          {/* desktop: dua lingkaran besar di sisi kanan halaman */}
           <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] lg:block">
             <div className="absolute -left-[8%] -top-[22%] aspect-square w-[122%] overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_30%,#1d3d33,#0c1a16_65%)]" style={par(-0.04)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -224,39 +257,39 @@ export default function ShopPage() {
             <div className="absolute -bottom-[38%] left-[6%] aspect-square w-[74%] rounded-full bg-[radial-gradient(circle_at_40%_30%,#12241f,#050c0a_72%)]" style={par(-0.09)} />
           </div>
 
-          <div className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl gap-10 px-5 pb-10 pt-6 sm:px-8 lg:grid-cols-12 lg:pt-8">
+          <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-5 pb-10 pt-4 sm:px-8 lg:min-h-[100svh] lg:grid-cols-12 lg:gap-10 lg:pt-8">
             {/* kolom teks */}
             <div className="flex flex-col lg:col-span-6">
-              <nav className="anim-up flex items-center gap-7 text-[11px] font-semibold tracking-wide text-[#35524a]" aria-label="Pintasan">
-                <a href="#tentang" className="transition-colors hover:text-[#0b1a15]">Tentang</a>
-                <a href="#paket" className="transition-colors hover:text-[#0b1a15]">Paket</a>
-                <a href="#cek" className="transition-colors hover:text-[#0b1a15]">Cek pesanan</a>
+              <nav className="anim-up hero-muted hidden items-center gap-7 text-[11px] font-semibold tracking-wide md:flex" aria-label="Pintasan">
+                <a href="#tentang" className="transition-colors duration-300 hover:text-[color:var(--hero-ink)]">Tentang</a>
+                <a href="#paket" className="transition-colors duration-300 hover:text-[color:var(--hero-ink)]">Paket</a>
+                <a href="#cek" className="transition-colors duration-300 hover:text-[color:var(--hero-ink)]">Cek pesanan</a>
               </nav>
 
-              <div className="my-auto py-14">
-                <h1 className="anim-up anim-d1 text-[44px] leading-[1.02] text-[#0b1a15] sm:text-6xl lg:text-[72px]">
+              <div className="my-auto py-8 lg:py-14">
+                <h1 className="hero-ink anim-up anim-d1 text-[46px] leading-[1.02] sm:text-6xl lg:text-[72px]">
                   <span className="block font-extrabold">Voucher</span>
                   <span className="block font-extrabold">Wi-Fi</span>
                   <span className="block font-normal">Instan</span>
                 </h1>
-                <p className="anim-up anim-d2 mt-7 max-w-sm text-[13px] leading-relaxed text-[#35524a]">
-                  Pilih durasi, bayar, dan kode voucher langsung muncul di layar. <strong className="font-bold text-[#0b1a15]">Masukkan kodenya di halaman login ESP-Router</strong> dan kamu langsung online. Jaringannya dipantau sistem deteksi serangan.
+                <p className="hero-muted anim-up anim-d2 mt-6 max-w-sm text-[13px] leading-relaxed lg:mt-7">
+                  Pilih durasi, bayar, dan kode voucher langsung muncul di layar. <strong className="hero-ink font-bold">Masukkan kodenya di halaman login ESP-Router</strong> dan kamu langsung online. Jaringannya dipantau sistem deteksi serangan.
                 </p>
-                <div className="anim-up anim-d3 mt-8 flex flex-wrap items-center gap-3">
+                <div className="anim-up anim-d3 mt-7 flex flex-wrap items-center gap-3 lg:mt-8">
                   <a href="#paket" className="btn-3d group inline-flex items-center gap-2 rounded-full px-7 py-3 text-[13px] font-bold">
-                    Pilih paket <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    Pilih paket <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                   </a>
-                  <a href="#cek" className="inline-flex items-center gap-2 rounded-full border border-[#0b1a15]/20 px-6 py-3 text-[13px] font-semibold text-[#0b1a15] transition-colors hover:bg-[#0b1a15]/5">
+                  <a href="#cek" className="hero-outline inline-flex items-center gap-2 rounded-full px-6 py-3 text-[13px] font-semibold">
                     <ReceiptText className="h-4 w-4" /> Cek pesanan
                   </a>
                 </div>
               </div>
 
-              <a href="#tentang" className="anim-up anim-d4 group inline-flex items-center gap-3 text-[11px] font-semibold text-[#35524a]">
+              <a href="#tentang" className="anim-up anim-d4 hero-muted group inline-flex items-center gap-3 text-[11px] font-semibold">
                 Dibuat oleh
                 <span className="flex -space-x-2">
                   {TEAM.map((m) => (
-                    <span key={m.initials} className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-[#eef3f0] bg-[#0f2a22] font-display text-[10px] font-bold text-brand-300 transition-transform duration-500 group-hover:-translate-y-0.5">
+                    <span key={m.initials} className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[#0f2a22] font-display text-[10px] font-bold text-brand-300 transition-transform duration-700 group-hover:-translate-y-0.5">
                       {m.photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.photo} alt={m.name} className="h-full w-full object-cover" />
@@ -267,8 +300,19 @@ export default function ShopPage() {
               </a>
             </div>
 
-            {/* kolom ilustrasi: elemen melayang */}
-            <div className="anim-up anim-d2 relative flex min-h-[520px] items-center justify-center rounded-[40px] bg-[#0b1713] lg:col-span-6 lg:bg-transparent">
+            {/* kolom ilustrasi: selalu gelap (scope-dark) — di HP jadi panel bulat berisi foto, di desktop melayang di atas lingkaran */}
+            <div className="scope-dark anim-up anim-d2 relative flex min-h-[430px] items-center justify-center overflow-hidden rounded-[36px] bg-[#0b1713] sm:min-h-[520px] lg:col-span-6 lg:overflow-visible lg:rounded-none lg:bg-transparent">
+              {/* HP: lingkaran foto yang sama seperti desktop, dipotong di dalam panel */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
+                <div className="absolute -left-[14%] -top-[16%] aspect-square w-[128%] overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_30%,#1d3d33,#0c1a16_65%)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/img/kucing-jahe.jpg" alt="" loading="lazy" className="h-full w-full origin-[60%_35%] scale-[1.12] object-cover object-[50%_28%]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(7,22,16,0.7)_0%,rgba(7,22,16,0.18)_50%,rgba(255,140,40,0.16)_100%)]" />
+                  <div className="anim-shine absolute -right-8 -top-8 h-56 w-56 rounded-full bg-ember-400/30 blur-[70px]" />
+                </div>
+                <div className="absolute -bottom-[34%] left-[8%] aspect-square w-[80%] rounded-full bg-[radial-gradient(circle_at_40%_30%,#12241f,#050c0a_72%)]" />
+              </div>
+
               {/* dekor melayang */}
               <div className="absolute left-[6%] top-[10%] h-24 w-28 rounded-2xl border border-dashed border-white/25" style={par(-0.05)} aria-hidden />
               <div className="absolute right-[8%] top-[9%] flex gap-1.5 rounded-full bg-ember-400 px-4 py-2" style={par(-0.1)} aria-hidden>
@@ -281,20 +325,19 @@ export default function ShopPage() {
                 <i className="block h-1.5 w-2/3 rounded-full bg-white/30" />
                 <i className="block h-1.5 w-4/5 rounded-full bg-white/30" />
               </div>
-              <div className="absolute bottom-[10%] left-[0%]" style={par(-0.12)} aria-hidden>
+              <div className="absolute bottom-[10%] left-[3%]" style={par(-0.12)} aria-hidden>
                 <CatBrush src="/img/kucing-belang.jpg" className="w-28 drop-shadow-[0_18px_22px_rgba(0,0,0,0.55)]" position="xMidYMid" />
               </div>
-              <div className="absolute bottom-[8%] right-[2%] flex h-20 w-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md" style={par(-0.06)} aria-hidden>
+              <div className="absolute bottom-[8%] right-[4%] flex h-20 w-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md" style={par(-0.06)} aria-hidden>
                 <ShieldCheck className="h-7 w-7 text-brand-300" />
               </div>
-
-              </div>
+            </div>
           </div>
         </section>
 
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           {/* CARA ORDER */}
-          <section id="cara" className="scroll-mt-6 pt-24">
+          <section id="cara" className="scroll-mt-6 pt-20 sm:pt-24">
             <div data-reveal className="max-w-xl">
               <h2 className="text-3xl font-bold text-white sm:text-4xl">Tiga langkah sampai online</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400">Semua selesai dari HP kamu. Tidak perlu akun.</p>
@@ -310,7 +353,7 @@ export default function ShopPage() {
                   { icon: KeyRound, t: 'Pakai kode', d: 'Kode voucher muncul di halaman pesanan. Masukkan di login ESP-Router.' },
                 ].map((s, i) => (
                   <div key={s.t} data-reveal style={{ ['--d' as string]: `${i * 110}ms` }} className="slab-3d rounded-3xl p-6">
-                    <span className="relative z-10 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-400/30 bg-[#0c1a16] text-brand-300"><s.icon className="h-6 w-6" /></span>
+                    <span className="relative z-10 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-400/30 bg-[var(--panel-2)] text-brand-300"><s.icon className="h-6 w-6" /></span>
                     <h3 className="mt-5 text-lg font-bold text-white">{i + 1}. {s.t}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.d}</p>
                   </div>
@@ -320,43 +363,75 @@ export default function ShopPage() {
           </section>
 
           {/* PAKET */}
-          <section id="paket" className="scroll-mt-6 pt-24">
-            <div data-reveal className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <section id="paket" className="scroll-mt-6 pt-20 sm:pt-24">
+            <div data-reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
                 <h2 className="text-3xl font-bold text-white sm:text-4xl">Paket tersedia</h2>
-                <p className="mt-3 text-sm text-slate-400">Klik salah satu paket untuk mulai memesan.</p>
+                <p className="mt-3 text-sm text-slate-400">
+                  <span className="md:hidden">Geser ke samping, lalu pilih satu paket.</span>
+                  <span className="hidden md:inline">Klik salah satu paket untuk mulai memesan.</span>
+                </p>
               </div>
-              <div className="relative w-full sm:w-72">
+              {/* desktop: kolom cari di sini. HP: pencarian ada di navbar atas */}
+              <div className="relative hidden w-full md:block md:w-72">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input type="text" aria-label="Cari paket" placeholder="Cari paket atau durasi" value={search} onChange={(e) => setSearch(e.target.value)}
+                <input type="text" aria-label="Cari paket" placeholder="Cari paket atau durasi" value={search} onChange={(e) => handleSearch(e.target.value)}
                   className="input-3d w-full rounded-full py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none" />
               </div>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.length === 0 && (
-                <div className="slab-3d col-span-full rounded-3xl p-10 text-center text-sm text-slate-400">Tidak ada paket yang cocok dengan “{search}”. Coba kata kunci lain.</div>
-              )}
+            {search && (
+              <button type="button" onClick={() => handleSearch('')} className="btn-3d-ghost mt-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 md:hidden">
+                Hasil untuk “{search}” <X className="h-3 w-3" />
+              </button>
+            )}
+
+            {filtered.length === 0 && (
+              <div className="slab-3d mt-8 rounded-3xl p-10 text-center text-sm text-slate-400">Tidak ada paket yang cocok dengan “{search}”. Coba kata kunci lain.</div>
+            )}
+
+            {/* HP: rail yang bisa digeser (snap). Desktop: grid biasa. Kartu dibuat ringkas. */}
+            <div
+              ref={railRef}
+              onScroll={onRailScroll}
+              className="rail -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-px-4 px-4 pb-5 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-1"
+            >
               {filtered.map((pkg, i) => {
                 const on = selected?.id === pkg.id;
                 return (
                   <button key={pkg.id} type="button" onClick={() => setSelected(pkg)} aria-pressed={on} data-reveal style={{ ['--d' as string]: `${i * 90}ms` }}
-                    className={`group relative flex flex-col rounded-3xl p-6 text-left hover:-translate-y-1 ${on ? 'slab-3d-selected' : 'slab-3d hover:border-brand-400/40'}`}>
-                    {bestId === pkg.id && <span className="absolute right-5 top-5 rounded-full bg-ember-400 px-2.5 py-1 text-[11px] font-bold text-[#1d0e02]">Paling hemat</span>}
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-slate-300">
-                      <Clock className="h-3.5 w-3.5 text-brand-300" /> {durasi(pkg.duration_minutes)}
+                    className="pkg-card group relative flex w-[66%] min-w-[206px] max-w-[236px] shrink-0 snap-center flex-col rounded-[26px] p-3 text-left md:w-auto md:min-w-0 md:max-w-none">
+                    {/* panel visual lembut berisi durasi */}
+                    <span className="pkg-visual relative flex h-[92px] items-end justify-between overflow-hidden rounded-[20px] p-3.5">
+                      <Wifi aria-hidden className="absolute -right-3 -top-3 h-20 w-20 text-brand-400/25 transition-transform duration-[900ms] ease-out group-hover:scale-110" strokeWidth={1.4} />
+                      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--panel)]/80 px-2.5 py-1 text-[11px] font-semibold text-slate-300 backdrop-blur">
+                        <Clock className="h-3 w-3 text-brand-300" /> {durasi(pkg.duration_minutes)}
+                      </span>
+                      {bestId === pkg.id && <span className="relative rounded-full bg-ember-400 px-2.5 py-1 text-[10px] font-bold text-[#1d0e02]">Paling hemat</span>}
                     </span>
-                    <h3 className="mt-5 text-xl font-bold text-white">{pkg.name}</h3>
-                    <div className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white tabular-nums">{rp(pkg.price)}</div>
-                    <div className="mt-1 text-xs text-slate-500 tabular-nums">≈ {rp(Math.round(perHour(pkg)))} per jam</div>
-                    <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-400">{pkg.description || 'Akses internet cepat dan stabil lewat AXEN Wi-Fi.'}</p>
-                    <span className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all duration-300 ${on ? 'bg-brand-400 text-[#04140c]' : 'btn-ember'}`}>
-                      {on ? <><Check className="h-4 w-4" /> Dipilih</> : <><Zap className="h-4 w-4" /> Pilih paket</>}
+                    <span className="flex flex-1 flex-col px-1.5 pb-1 pt-4">
+                      <span className="text-[13px] font-semibold text-slate-300">{pkg.name}</span>
+                      <span className="mt-1 font-display text-[28px] font-extrabold leading-none tracking-tight text-white tabular-nums">{rp(pkg.price)}</span>
+                      <span className="mt-1.5 text-[11px] text-slate-500 tabular-nums">≈ {rp(Math.round(perHour(pkg)))} per jam</span>
+                      <span className="mt-3 line-clamp-2 flex-1 text-[12.5px] leading-relaxed text-slate-400">{pkg.description || 'Akses internet cepat dan stabil lewat AXEN Wi-Fi.'}</span>
+                      <span className={`mt-4 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-bold transition-all duration-500 ${on ? 'bg-brand-400 text-[#04140c]' : 'btn-ember'}`}>
+                        {on ? <><Check className="h-3.5 w-3.5" /> Dipilih</> : <><Zap className="h-3.5 w-3.5" /> Pilih paket</>}
+                      </span>
                     </span>
                   </button>
                 );
               })}
             </div>
+
+            {/* titik indikator geser (HP) */}
+            {filtered.length > 1 && (
+              <div className="mt-1 flex items-center justify-center gap-1.5 md:hidden" role="tablist" aria-label="Posisi kartu paket">
+                {filtered.map((p, i) => (
+                  <button key={p.id} type="button" role="tab" aria-selected={railIdx === i} aria-label={`Paket ${i + 1}`} onClick={() => goToCard(i)}
+                    className={`pkg-dot h-1.5 rounded-full ${railIdx === i ? 'w-5 bg-brand-400' : 'w-1.5 bg-[var(--line-strong)]'}`} />
+                ))}
+              </div>
+            )}
 
             {selected && (
               <form ref={formRef} key={selected.id} onSubmit={handleOrder} className="slab-3d-hero beam-border anim-spring relative mt-10 rounded-[28px] p-6 sm:p-8">
@@ -389,7 +464,7 @@ export default function ShopPage() {
           </section>
 
           {/* CEK PESANAN */}
-          <section id="cek" className="scroll-mt-6 pt-24">
+          <section id="cek" className="scroll-mt-6 pt-20 sm:pt-24">
             <div data-reveal className="slab-3d-hero beam-border grid items-center gap-8 rounded-[32px] p-8 sm:p-12 lg:grid-cols-2">
               <div className="flex items-center gap-5">
                 <span className="hidden shrink-0 sm:block">
@@ -409,7 +484,7 @@ export default function ShopPage() {
           </section>
 
           {/* TENTANG KAMI */}
-          <section id="tentang" className="scroll-mt-6 pb-24 pt-24">
+          <section id="tentang" className="scroll-mt-6 pb-12 pt-20 sm:pb-24 sm:pt-24">
             <div data-reveal className="max-w-xl">
               <h2 className="text-3xl font-bold text-white sm:text-4xl">Tentang kami</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400">
@@ -420,7 +495,7 @@ export default function ShopPage() {
               <div className="relative min-h-[300px] md:col-span-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/img/sepatu.jpg" alt="Sepatu putih hijau di jalan setapak berakar" className="absolute inset-0 h-full w-full object-cover object-[50%_62%] transition-transform duration-[1200ms] ease-out hover:scale-105" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#07110f]/70 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0c1815]" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[var(--ink)]/70 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[var(--panel)]" />
               </div>
               <div className="flex flex-col justify-center p-8 sm:p-10 md:col-span-3">
                 <span aria-hidden className="font-display text-6xl font-extrabold leading-none text-ember-400/80">“</span>

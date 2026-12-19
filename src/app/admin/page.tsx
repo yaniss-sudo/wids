@@ -816,7 +816,7 @@ export default function MasterAdminPage() {
                   <div
                     ref={planRef}
                     onClick={handlePlanClick}
-                    className="relative aspect-[600/340] w-full cursor-crosshair overflow-hidden rounded-2xl border border-brand-300/25 bg-[#08120f]"
+                    className="relative aspect-[600/340] w-full scope-dark cursor-crosshair overflow-hidden rounded-2xl border border-brand-300/25 bg-[#08120f]"
                     style={{
                       backgroundImage:
                         'linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)',
