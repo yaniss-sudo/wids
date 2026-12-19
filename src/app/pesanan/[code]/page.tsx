@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Wifi, ArrowLeft, Copy, Check, Clock, CheckCircle2, XCircle } from 'lucide-react';
@@ -16,7 +16,7 @@ type Order = {
   packages?: { name: string; duration_minutes: number };
 };
 
-export default function OrderStatusPage() {
+function OrderStatusContent() {
   const { code } = useParams<{ code: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [copied, setCopied] = useState<'voucher' | 'amount' | 'rek' | null>(null);
@@ -152,5 +152,19 @@ export default function OrderStatusPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function OrderStatusPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#0a0f1c] text-sm text-slate-400">
+          Memuat halaman pesanan...
+        </div>
+      }
+    >
+      <OrderStatusContent />
+    </Suspense>
   );
 }
