@@ -87,6 +87,7 @@ type SidebarShellProps = {
   secondaryAction?: { label: string; onClick: () => void };
   profile?: SidebarProfileConfig;
   statusCard?: ReactNode;
+  miniStatusLabel?: string;
   footerActions?: SidebarFooterAction[];
   mobileRightSlot?: ReactNode;
   onBrandClick?: () => void;
