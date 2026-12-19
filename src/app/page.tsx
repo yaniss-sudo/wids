@@ -31,6 +31,7 @@ const TEAM = [
     name: 'Yanissullah',
     initials: 'YS',
     photo: '/img/yanissullah.jpg',
+    github: 'yaniss-sudo',
     role: 'Backend dan lainnya',
     points: [
       { icon: Database, t: 'Database Supabase dan API' },
@@ -42,6 +43,7 @@ const TEAM = [
     name: 'Hidayatus Salikin',
     initials: 'HS',
     photo: '/img/hidayatus.jpg',
+    github: 'hidayat0906',
     role: 'Frontend dan lainnya',
     points: [
       { icon: Palette, t: 'Desain antarmuka dan identitas visual' },
@@ -50,6 +52,14 @@ const TEAM = [
     ],
   },
 ];
+
+function GithubMark({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+    </svg>
+  );
+}
 
 const rp = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
 const durasi = (m: number) => (m >= 1440 && m % 1440 === 0 ? `${m / 1440} hari` : m >= 60 && m % 60 === 0 ? `${m / 60} jam` : `${m} mnt`);
@@ -525,6 +535,12 @@ export default function ShopPage() {
                       <p className="mt-0.5 text-sm font-semibold text-ember-300">{m.role}</p>
                     </div>
                   </div>
+                  {m.github && (
+                    <a href={`https://github.com/${m.github}`} target="_blank" rel="noopener noreferrer"
+                      className="btn-3d-ghost mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-slate-200">
+                      <GithubMark className="h-4 w-4" /> @{m.github}
+                    </a>
+                  )}
                   <ul className="mt-6 space-y-3 border-t border-white/10 pt-5">
                     {m.points.map((p) => (
                       <li key={p.t} className="flex items-start gap-3 text-sm leading-relaxed text-slate-300">
