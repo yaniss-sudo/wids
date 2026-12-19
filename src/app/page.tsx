@@ -9,7 +9,7 @@ import {
   Settings, KeyRound as Key, Server, Database, Palette, LayoutDashboard, Sparkles, Lock,
 } from 'lucide-react';
 import { SidebarShell } from '../components/SidebarShell';
-import { LogoMark } from '../components/Logo';
+import { CatBrush } from '../components/CatBrush';
 
 type Pkg = { id: number; name: string; duration_minutes: number; price: number; description?: string; is_active?: boolean };
 type SectionId = 'beranda' | 'cara' | 'paket' | 'cek' | 'tentang';
@@ -41,7 +41,7 @@ const TEAM = [
   {
     name: 'Hidayatus Salikin',
     initials: 'HS',
-    photo: undefined as string | undefined,
+    photo: '/img/hidayatus.jpg',
     role: 'Frontend dan lainnya',
     points: [
       { icon: Palette, t: 'Desain antarmuka dan identitas visual' },
@@ -281,9 +281,8 @@ export default function ShopPage() {
                 <i className="block h-1.5 w-2/3 rounded-full bg-white/30" />
                 <i className="block h-1.5 w-4/5 rounded-full bg-white/30" />
               </div>
-              <div className="absolute bottom-[12%] left-[2%] h-28 w-24 overflow-hidden rounded-2xl border-2 border-white/80 shadow-[0_18px_30px_-12px_rgba(0,0,0,0.7)]" style={par(-0.12)} aria-hidden>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/kucing-belang.jpg" alt="" className="h-full w-full object-cover object-[45%_30%]" />
+              <div className="absolute bottom-[10%] left-[0%]" style={par(-0.12)} aria-hidden>
+                <CatBrush src="/img/kucing-belang.jpg" className="w-28 drop-shadow-[0_18px_22px_rgba(0,0,0,0.55)]" position="xMidYMid" />
               </div>
               <div className="absolute bottom-[8%] right-[2%] flex h-20 w-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md" style={par(-0.06)} aria-hidden>
                 <ShieldCheck className="h-7 w-7 text-brand-300" />
@@ -293,7 +292,7 @@ export default function ShopPage() {
               <div className="relative z-10 w-[236px] lg:mr-[30%] rounded-[38px] bg-gradient-to-b from-brand-400 to-brand-700 p-4 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.85)] sm:w-[260px]" style={par(-0.03)}>
                 <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-black/25" />
                 <div className="flex items-center justify-between px-1">
-                  <LogoMark className="h-8 w-8" />
+                  <Wifi className="h-7 w-7 text-ember-400" strokeWidth={2.6} aria-hidden />
                   <span className="rounded-full bg-black/20 px-2.5 py-1 text-[10px] font-bold text-white">Lunas</span>
                 </div>
                 <div className="mt-4 px-1 font-display text-2xl font-extrabold leading-tight text-white">Voucher<br />3 Jam</div>
@@ -416,9 +415,8 @@ export default function ShopPage() {
           <section id="cek" className="scroll-mt-6 pt-24">
             <div data-reveal className="slab-3d-hero beam-border grid items-center gap-8 rounded-[32px] p-8 sm:p-12 lg:grid-cols-2">
               <div className="flex items-center gap-5">
-                <span className="relative hidden h-28 w-24 shrink-0 overflow-hidden rounded-[22px] border-2 border-white/70 shadow-[0_18px_30px_-14px_rgba(0,0,0,0.8)] sm:block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/img/kucing-belang.jpg" alt="Kucing belang tiga bersantai di teras kayu" className="h-full w-full object-cover object-[45%_30%]" />
+                <span className="hidden shrink-0 sm:block">
+                  <CatBrush src="/img/kucing-belang.jpg" alt="Kucing belang tiga bersantai di teras kayu" className="w-32 drop-shadow-[0_18px_22px_rgba(0,0,0,0.5)]" position="xMidYMid" />
                 </span>
                 <div>
                 <h2 className="text-3xl font-bold text-white">Sudah punya kode pesanan?</h2>

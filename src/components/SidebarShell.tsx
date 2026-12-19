@@ -388,8 +388,9 @@ export function SidebarShell({
           const iconSlot = (
             <span className="relative flex h-full w-[42px] shrink-0 items-center justify-center">
               <Icon
-                className={`h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-105 ${
-                  activeGroup ? 'text-brand-300' : 'text-slate-400 group-hover:text-brand-200'
+                strokeWidth={1.5}
+                className={`h-[20px] w-[20px] transition-transform duration-300 group-hover:scale-105 ${
+                  activeGroup ? 'text-white' : 'text-slate-400 group-hover:text-white'
                 }`}
               />
               {!isOpen && hasAnyBadge && (
