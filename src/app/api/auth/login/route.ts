@@ -11,14 +11,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Email dan kata sandi wajib diisi' }, { status: 400 });
   }
 
-  const { data: user } = await supabaseAdmin
+  const { data: user, error } = await supabaseAdmin
     .from('users')
     .select('id, name, email, password_hash, role')
     .eq('email', email)
     .single();
 
-  if (!user || user.password_hash !== hashPassword(password)) {
-    return NextResponse.json({ error: 'Email atau kata sandi salah' }, { status: 401 });
+  if (error || !user) {
+    return NextResponse.json(
+      { error: `DB/User error: ${error?.message || 'user tidak ditemukan'}` },
+      { status: 401 }
+    );
+  }
+
+  if (user.password_hash !== hashPassword(password)) {
+    return NextResponse.json(
+      { error: 'Password hash tidak cocok' },
+      { status: 401 }
+    );
   }
 
   const sessionUser = {
