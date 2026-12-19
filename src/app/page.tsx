@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   Wifi, ArrowRight, Clock, ShieldCheck, Search, ShoppingBag, CreditCard, Check, Zap, LogIn,
   ReceiptText, Smartphone, KeyRound, Home, ListOrdered, Package, Users, ChevronRight,
-  Settings, KeyRound as Key, Server, Database, Palette, LayoutDashboard, Sparkles, Lock,
+  Settings, Server, Database, Palette, LayoutDashboard, Sparkles, Lock,
 } from 'lucide-react';
 import { SidebarShell } from '../components/SidebarShell';
 import { CatBrush } from '../components/CatBrush';
@@ -267,7 +267,7 @@ export default function ShopPage() {
               </a>
             </div>
 
-            {/* kolom ilustrasi: ponsel voucher + elemen melayang */}
+            {/* kolom ilustrasi: elemen melayang */}
             <div className="anim-up anim-d2 relative flex min-h-[520px] items-center justify-center rounded-[40px] bg-[#0b1713] lg:col-span-6 lg:bg-transparent">
               {/* dekor melayang */}
               <div className="absolute left-[6%] top-[10%] h-24 w-28 rounded-2xl border border-dashed border-white/25" style={par(-0.05)} aria-hidden />
@@ -288,30 +288,7 @@ export default function ShopPage() {
                 <ShieldCheck className="h-7 w-7 text-brand-300" />
               </div>
 
-              {/* ponsel */}
-              <div className="relative z-10 w-[236px] lg:mr-[30%] rounded-[38px] bg-gradient-to-b from-brand-400 to-brand-700 p-4 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.85)] sm:w-[260px]" style={par(-0.03)}>
-                <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-black/25" />
-                <div className="flex items-center justify-between px-1">
-                  <Wifi className="h-7 w-7 text-ember-400" strokeWidth={2.6} aria-hidden />
-                  <span className="rounded-full bg-black/20 px-2.5 py-1 text-[10px] font-bold text-white">Lunas</span>
-                </div>
-                <div className="mt-4 px-1 font-display text-2xl font-extrabold leading-tight text-white">Voucher<br />3 Jam</div>
-                <div className="mt-4 space-y-2.5">
-                  {[
-                    { icon: Wifi, t: 'ESP-Router' },
-                    { icon: Clock, t: 'Aktif 180 menit' },
-                    { icon: Key, t: 'AXN-7K2M9Q' },
-                  ].map((r) => (
-                    <div key={r.t} className="flex items-center gap-3 rounded-2xl bg-white/90 px-3 py-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0f2a22] text-brand-300"><r.icon className="h-4 w-4" /></span>
-                      <span className="font-mono text-[11px] font-bold text-[#0b1a15]">{r.t}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-4 rounded-full bg-[#0b1a15] py-2.5 text-center text-[11px] font-bold text-brand-300">Salin kode</div>
-                <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-black/20" />
               </div>
-            </div>
           </div>
         </section>
 
