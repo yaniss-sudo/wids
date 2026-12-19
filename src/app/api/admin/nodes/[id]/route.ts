@@ -7,6 +7,10 @@ function generateNodeToken() {
   return `wids_${crypto.randomBytes(24).toString('hex')}`;
 }
 
+function hashToken(token: string) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -36,9 +40,13 @@ export async function PATCH(
 
   // Ganti token: kirim { rotate_token: true } untuk acak baru, atau { api_token: "..." }
   if (body?.rotate_token === true) {
-    updates.api_token = generateNodeToken();
+    const newToken = generateNodeToken();
+    updates.api_token = newToken;
+    updates.token_hash = hashToken(newToken);
   } else if (typeof body?.api_token === 'string' && body.api_token.trim()) {
-    updates.api_token = body.api_token.trim();
+    const newToken = body.api_token.trim();
+    updates.api_token = newToken;
+    updates.token_hash = hashToken(newToken);
   }
 
   if (Object.keys(updates).length === 0) {

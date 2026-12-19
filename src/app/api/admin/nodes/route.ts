@@ -7,6 +7,10 @@ function generateNodeToken() {
   return `wids_${crypto.randomBytes(24).toString('hex')}`;
 }
 
+function hashToken(token: string) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -42,6 +46,7 @@ export async function POST(req: NextRequest) {
 
   // Generate token otomatis dengan format wids_... (sama seperti di ESP32)
   const api_token = body?.api_token ? String(body.api_token).trim() : generateNodeToken();
+  const token_hash = hashToken(api_token);
 
   const { data, error } = await supabaseAdmin
     .from('nodes')
@@ -51,6 +56,7 @@ export async function POST(req: NextRequest) {
       floor_plan_x,
       floor_plan_y,
       api_token,
+      token_hash,
     })
     .select('*')
     .single();
