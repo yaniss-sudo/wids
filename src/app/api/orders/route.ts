@@ -27,9 +27,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json([data]);
   }
 
-  // Daftar semua pesanan wajib login sebagai master_admin, shop_admin, atau mitra
+  // Daftar semua pesanan wajib login sebagai master_admin, shop_admin, mitra, atau viewer
   const user = await getSessionUser();
-  if (!user || !['master_admin', 'shop_admin', 'mitra'].includes(user.role)) {
+  if (!user || !['master_admin', 'shop_admin', 'mitra', 'viewer'].includes(user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

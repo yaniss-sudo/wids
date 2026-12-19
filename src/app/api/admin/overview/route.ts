@@ -7,9 +7,9 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (user.role !== 'master_admin') {
+  if (!['master_admin', 'viewer'].includes(user.role)) {
     return NextResponse.json(
-      { error: 'Forbidden: khusus Master Admin AXEN' },
+      { error: 'Forbidden: khusus Master Admin atau Viewer AXEN' },
       { status: 403 }
     );
   }

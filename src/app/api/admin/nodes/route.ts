@@ -14,8 +14,8 @@ function hashToken(token: string) {
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'master_admin') {
-    return NextResponse.json({ error: 'Forbidden: khusus Master Admin AXEN' }, { status: 403 });
+  if (!['master_admin', 'viewer'].includes(user.role)) {
+    return NextResponse.json({ error: 'Forbidden: khusus Master Admin atau Viewer AXEN' }, { status: 403 });
   }
 
   const { data, error } = await supabaseAdmin
