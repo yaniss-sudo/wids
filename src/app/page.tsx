@@ -28,7 +28,8 @@ type Pkg = {
   name: string;
   duration_minutes: number;
   price: number;
-  description: string;
+  description?: string;
+  is_active?: boolean;
 };
 
 type SectionId = 'beranda' | 'cara' | 'paket';
@@ -42,6 +43,7 @@ const DEFAULT_PACKAGES: Pkg[] = [
 export default function ShopPage() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const [packages, setPackages] = useState<Pkg[]>(DEFAULT_PACKAGES);
   const [selected, setSelected] = useState<Pkg | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId>('beranda');
   const [name, setName] = useState('');
@@ -49,8 +51,27 @@ export default function ShopPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const filtered = DEFAULT_PACKAGES.filter((p) =>
-    `${p.name} ${p.description}`.toLowerCase().includes(search.toLowerCase())
+  useEffect(() => {
+    let active = true;
+    fetch('/api/packages', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !Array.isArray(data?.packages)) return;
+        const aktif = data.packages.filter((p: Pkg) => p.is_active !== false);
+        if (aktif.length > 0) {
+          setPackages(aktif);
+        }
+      })
+      .catch(() => {
+        // biarkan fallback DEFAULT_PACKAGES jika API gagal
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filtered = packages.filter((p) =>
+    `${p.name} ${p.description ?? ''}`.toLowerCase().includes(search.toLowerCase())
   );
 
   useEffect(() => {
@@ -122,7 +143,7 @@ export default function ShopPage() {
           label: 'Paket Wi-Fi',
           href: '#paket',
           icon: Package,
-          badge: DEFAULT_PACKAGES.length,
+          badge: packages.length,
           onClick: () => setActiveSection('paket'),
         },
       ]}
@@ -342,7 +363,7 @@ export default function ShopPage() {
                   </div>
 
                   <p className="mt-3 text-xs leading-relaxed text-slate-300/85">
-                    {pkg.description}
+                    {pkg.description || 'Akses internet cepat dan stabil via AXEN Wi-Fi'}
                   </p>
 
                   <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5 text-[11px] font-bold tracking-wider">
