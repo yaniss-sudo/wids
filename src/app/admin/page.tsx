@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   LayoutGrid,
@@ -26,17 +25,12 @@ import {
   Wand2,
   Activity,
   Gauge,
+  Eye,
 } from 'lucide-react';
+import type { SessionUser, UserRole } from '@/lib/auth-session';
 import { SidebarShell } from '../../components/SidebarShell';
 import { OverviewPanel } from '../../components/OverviewPanel';
 import type { WaveRow } from '../../components/OverviewPanel';
-
-type SessionUser = {
-  id: number;
-  name: string;
-  email: string;
-  role: 'master_admin' | 'shop_admin' | 'mitra' | 'client';
-};
 
 type NodeRow = {
   id: number;
@@ -171,7 +165,7 @@ export default function MasterAdminPage() {
   const [uName, setUName] = useState('');
   const [uEmail, setUEmail] = useState('');
   const [uPassword, setUPassword] = useState('');
-  const [uRole, setURole] = useState<'shop_admin' | 'mitra' | 'master_admin'>('mitra');
+  const [uRole, setURole] = useState<Exclude<UserRole, 'client'>>('mitra');
   const [busyUser, setBusyUser] = useState(false);
 
   // Generate Voucher Langsung
@@ -181,13 +175,15 @@ export default function MasterAdminPage() {
   const [busyGen, setBusyGen] = useState(false);
   const [generatedCodes, setGeneratedCodes] = useState<string[]>([]);
 
+  const isViewer = user?.role === 'viewer';
+
   useEffect(() => {
     fetch('/api/auth/me').then(async (res) => {
       if (!res.ok) return router.replace('/login');
       const { user: u } = await res.json();
       if (u.role === 'shop_admin') return router.replace('/admin/toko');
       if (u.role === 'mitra') return router.replace('/mitra');
-      if (u.role !== 'master_admin') return router.replace('/');
+      if (u.role !== 'master_admin' && u.role !== 'viewer') return router.replace('/');
       setUser(u);
     });
   }, [router]);
@@ -197,12 +193,13 @@ export default function MasterAdminPage() {
     window.setTimeout(() => setNotice(null), 4000);
   };
 
-  const loadAll = async () => {
+  const loadAll = async (currentRole?: UserRole) => {
+    const role = currentRole ?? user?.role;
     const [ovRes, ordRes, nodesRes, usersRes, monRes] = await Promise.all([
       fetch('/api/admin/overview'),
       fetch('/api/orders'),
       fetch('/api/admin/nodes'),
-      fetch('/api/admin/users'),
+      role === 'master_admin' ? fetch('/api/admin/users') : Promise.resolve(null),
       fetch('/api/admin/monitoring'),
     ]);
 
@@ -217,7 +214,7 @@ export default function MasterAdminPage() {
       const data = await nodesRes.json();
       setNodes(Array.isArray(data) ? data : data.nodes || []);
     }
-    if (usersRes.ok) {
+    if (usersRes && usersRes.ok) {
       const data = await usersRes.json();
       setUsersList(Array.isArray(data) ? data : data.users || []);
     }
@@ -231,8 +228,8 @@ export default function MasterAdminPage() {
 
   useEffect(() => {
     if (!user) return;
-    loadAll();
-    const t = setInterval(loadAll, 3000);
+    loadAll(user.role);
+    const t = setInterval(() => loadAll(user.role), 3000);
     return () => clearInterval(t);
   }, [user]);
 
@@ -249,6 +246,7 @@ export default function MasterAdminPage() {
   }, [selectedNodeId, selectedNode]);
 
   async function updateOrder(id: number, action: 'pay' | 'reject') {
+    if (isViewer) return;
     const res = await fetch('/api/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -259,7 +257,7 @@ export default function MasterAdminPage() {
 
   async function handleCreateNode(e: React.FormEvent) {
     e.preventDefault();
-    if (!newName.trim()) return;
+    if (isViewer || !newName.trim()) return;
     setBusyNode(true);
     try {
       const payload: Record<string, unknown> = {
@@ -291,7 +289,7 @@ export default function MasterAdminPage() {
 
   async function handleUpdateNode(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedNode) return;
+    if (isViewer || !selectedNode) return;
     setBusyNode(true);
     try {
       const res = await fetch(`/api/admin/nodes/${selectedNode.id}`, {
@@ -314,7 +312,7 @@ export default function MasterAdminPage() {
   }
 
   async function handleRotateToken() {
-    if (!selectedNode) return;
+    if (isViewer || !selectedNode) return;
     setBusyNode(true);
     try {
       const res = await fetch(`/api/admin/nodes/${selectedNode.id}`, {
@@ -334,7 +332,7 @@ export default function MasterAdminPage() {
   }
 
   async function handleSetManualToken() {
-    if (!selectedNode || !manualToken.trim()) return;
+    if (isViewer || !selectedNode || !manualToken.trim()) return;
     setBusyNode(true);
     try {
       const res = await fetch(`/api/admin/nodes/${selectedNode.id}`, {
@@ -355,6 +353,7 @@ export default function MasterAdminPage() {
 
   async function handleCreateUser(e: React.FormEvent) {
     e.preventDefault();
+    if (isViewer) return;
     setBusyUser(true);
     try {
       const res = await fetch('/api/admin/users', {
@@ -381,6 +380,7 @@ export default function MasterAdminPage() {
 
   async function handleGenerateVouchers(e: React.FormEvent) {
     e.preventDefault();
+    if (isViewer) return;
     setBusyGen(true);
     try {
       const res = await fetch('/api/admin/vouchers/generate', {
@@ -408,7 +408,7 @@ export default function MasterAdminPage() {
   }
 
   const handlePlanClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (!planRef.current) return;
+    if (isViewer || !planRef.current) return;
     const rect = planRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(PLAN_W, Math.round(((e.clientX - rect.left) / rect.width) * PLAN_W)));
     const y = Math.max(0, Math.min(PLAN_H, Math.round(((e.clientY - rect.top) / rect.height) * PLAN_H)));
@@ -445,7 +445,7 @@ export default function MasterAdminPage() {
             <Wifi className="h-5 w-5 text-brand-200" />
           </span>
         </div>
-        <span>Memeriksa akses Master Admin AXEN...</span>
+        <span>Memeriksa akses AXEN...</span>
       </div>
     );
   }
@@ -480,7 +480,7 @@ export default function MasterAdminPage() {
     overview: 'Dashboard AXEN',
     monitoring: 'Monitoring Serangan & Kecepatan Jaringan',
     nodes: 'Manajemen Node & Denah',
-    users: 'Kelola Akun (Admin / Mitra)',
+    users: 'Kelola Akun (Admin / Mitra / Viewer)',
     logs: 'Logs WIDS (P1)',
     orders: 'Pesanan Toko (P2)',
     vouchers: 'Vouchers & Generate',
@@ -489,7 +489,7 @@ export default function MasterAdminPage() {
   return (
     <SidebarShell
       storageKey="axen-admin-sidebar"
-      brandSubtitle="Master Admin"
+      brandSubtitle={isViewer ? 'Viewer (Read-Only)' : 'Master Admin'}
       brandHref="/admin"
       activeId={tab}
       sectionLabel="MAIN"
@@ -503,7 +503,7 @@ export default function MasterAdminPage() {
           children: [
             { id: 'monitoring', label: 'Monitoring Node', badge: nodeMetrics.length, onClick: () => setTab('monitoring') },
             { id: 'nodes', label: 'Node & Denah', badge: nodes.length, onClick: () => setTab('nodes') },
-            { id: 'users', label: 'Kelola Akun', badge: usersList.length, onClick: () => setTab('users') },
+            ...(!isViewer ? [{ id: 'users', label: 'Kelola Akun', badge: usersList.length, onClick: () => setTab('users') }] : []),
             { id: 'logs', label: 'Logs WIDS', badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
             { id: 'orders', label: 'Pesanan Toko', badge: pendingOrders, badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300', onClick: () => setTab('orders') },
             { id: 'vouchers', label: 'Vouchers', badge: vouchers.length, onClick: () => setTab('vouchers') },
@@ -511,10 +511,10 @@ export default function MasterAdminPage() {
         },
         { id: 'monitoring-quick', label: 'Monitoring Node', icon: Activity, badge: nodeMetrics.length, onClick: () => setTab('monitoring') },
         { id: 'nodes-quick', label: 'Node & Denah', icon: MapPin, badge: nodes.length, onClick: () => setTab('nodes') },
-        { id: 'users-quick', label: 'Kelola Akun', icon: Users, badge: usersList.length, onClick: () => setTab('users') },
+        ...(!isViewer ? [{ id: 'users-quick', label: 'Kelola Akun', icon: Users, badge: usersList.length, onClick: () => setTab('users') }] : []),
         { id: 'logs-quick', label: 'Keamanan WIDS', icon: ShieldAlert, badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
         { id: 'orders-quick', label: 'Pesanan', icon: ShoppingBag, badge: pendingOrders, badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300', onClick: () => setTab('orders') },
-        { id: 'vouchers-quick', label: 'Voucher & Generate', icon: Ticket, onClick: () => setTab('vouchers') },
+        { id: 'vouchers-quick', label: 'Voucher', icon: Ticket, onClick: () => setTab('vouchers') },
       ]}
       secondaryLabel="NODES"
       secondaryItems={
@@ -550,11 +550,11 @@ export default function MasterAdminPage() {
       profile={{
         name: user.name,
         avatarSrc: /yanis/i.test(user.name) ? '/img/yanissullah.jpg' : undefined,
-        subtitle: 'MASTER ADMIN',
-        initials: initials || 'MA',
+        subtitle: isViewer ? 'VIEWER (DOSEN)' : 'MASTER ADMIN',
+        initials: initials || (isViewer ? 'VW' : 'MA'),
         online: true,
         actions: [
-          { id: 'shop-admin', label: 'Admin Pengelola', href: '/admin/toko', icon: ShoppingBag },
+          ...(!isViewer ? [{ id: 'shop-admin', label: 'Admin Pengelola', href: '/admin/toko', icon: ShoppingBag }] : []),
           { id: 'shop', label: 'Buka Toko (Client)', href: '/', icon: ExternalLink },
           { id: 'logout', label: 'Keluar', onClick: handleLogout, icon: LogOut, variant: 'danger' },
         ],
@@ -574,15 +574,25 @@ export default function MasterAdminPage() {
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white">{navLabels[tab]}</h1>
             <p className="mt-0.5 text-xs text-slate-300/80">
-              Pemantauan real-time WIDS, telemetri jaringan per node, manajemen akun, dan voucher AXEN.
+              {isViewer
+                ? 'Akses pemantauan read-only untuk Dosen. Seluruh aksi perubahan data dinonaktifkan.'
+                : 'Pemantauan real-time WIDS, telemetri jaringan per node, manajemen akun, dan voucher AXEN.'}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            LIVE · 3s
+          <div className="flex items-center gap-2">
+            {isViewer && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200">
+                <Eye className="h-3.5 w-3.5" />
+                MODE READ-ONLY
+              </span>
+            )}
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              LIVE · 3s
+            </div>
           </div>
         </div>
 
@@ -795,7 +805,7 @@ export default function MasterAdminPage() {
 
           {tab === 'nodes' && (
             <div className="grid gap-6 xl:grid-cols-12">
-              <div className="space-y-6 xl:col-span-7">
+              <div className={`space-y-6 ${isViewer ? 'xl:col-span-12' : 'xl:col-span-7'}`}>
                 <section className="slab-3d beam-border overflow-hidden rounded-3xl p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -804,10 +814,12 @@ export default function MasterAdminPage() {
                         Denah Koordinat Node ({PLAN_W} × {PLAN_H})
                       </h2>
                       <p className="mt-0.5 text-[11px] text-slate-400">
-                        Klik area denah untuk mengisi koordinat {selectedNode ? `node "${selectedNode.name}"` : 'node baru'}.
+                        {isViewer
+                          ? 'Mode read-only: posisi titik node ditampilkan sesuai koordinat tersimpan.'
+                          : `Klik area denah untuk mengisi koordinat ${selectedNode ? `node "${selectedNode.name}"` : 'node baru'}.`}
                       </p>
                     </div>
-                    {selectedNode && (
+                    {!isViewer && selectedNode && (
                       <button type="button" onClick={() => setSelectedNodeId(null)} className="btn-3d-ghost rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-200">
                         Mode Tambah Baru
                       </button>
@@ -816,7 +828,9 @@ export default function MasterAdminPage() {
                   <div
                     ref={planRef}
                     onClick={handlePlanClick}
-                    className="relative aspect-[600/340] w-full scope-dark cursor-crosshair overflow-hidden rounded-2xl border border-brand-300/25 bg-[#08120f]"
+                    className={`relative aspect-[600/340] w-full scope-dark overflow-hidden rounded-2xl border border-brand-300/25 bg-[#08120f] ${
+                      isViewer ? 'cursor-default' : 'cursor-crosshair'
+                    }`}
                     style={{
                       backgroundImage:
                         'linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)',
@@ -825,7 +839,7 @@ export default function MasterAdminPage() {
                   >
                     {nodes.map((n) => {
                       const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
-                      const isSel = n.id === selectedNodeId;
+                      const isSel = !isViewer && n.id === selectedNodeId;
                       const px = isSel ? editX : n.floor_plan_x ?? 120;
                       const py = isSel ? editY : n.floor_plan_y ?? 80;
                       return (
@@ -834,7 +848,7 @@ export default function MasterAdminPage() {
                           type="button"
                           onClick={(ev) => {
                             ev.stopPropagation();
-                            setSelectedNodeId(n.id);
+                            if (!isViewer) setSelectedNodeId(n.id);
                           }}
                           style={{ left: `${(px / PLAN_W) * 100}%`, top: `${(py / PLAN_H) * 100}%` }}
                           className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
@@ -850,7 +864,7 @@ export default function MasterAdminPage() {
                         </button>
                       );
                     })}
-                    {!selectedNode && (
+                    {!isViewer && !selectedNode && (
                       <div style={{ left: `${(newX / PLAN_W) * 100}%`, top: `${(newY / PLAN_H) * 100}%` }} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2">
                         <Crosshair className="h-5 w-5 text-amber-300" />
                       </div>
@@ -882,7 +896,11 @@ export default function MasterAdminPage() {
                           nodes.map((n) => {
                             const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
                             return (
-                              <tr key={n.id} onClick={() => setSelectedNodeId(n.id)} className={`cursor-pointer transition-colors ${n.id === selectedNodeId ? 'bg-brand-500/15' : 'hover:bg-brand-400/[0.06]'}`}>
+                              <tr
+                                key={n.id}
+                                onClick={() => { if (!isViewer) setSelectedNodeId(n.id); }}
+                                className={`${isViewer ? '' : 'cursor-pointer'} transition-colors ${!isViewer && n.id === selectedNodeId ? 'bg-brand-500/15' : 'hover:bg-brand-400/[0.06]'}`}
+                              >
                                 <td className="px-5 py-3.5 font-bold text-white">{n.name}</td>
                                 <td className="px-4 py-3.5 text-slate-300">{n.location || '-'}</td>
                                 <td className="px-4 py-3.5 font-mono text-brand-200">({n.floor_plan_x ?? 0}, {n.floor_plan_y ?? 0})</td>
@@ -901,72 +919,74 @@ export default function MasterAdminPage() {
                 </section>
               </div>
 
-              <div className="space-y-6 xl:col-span-5">
-                {!selectedNode ? (
-                  <form onSubmit={handleCreateNode} className="slab-3d rounded-3xl p-5 space-y-4">
-                    <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                      <Plus className="h-4 w-4 text-brand-300" /> Tambah Node Baru
-                    </h2>
-                    <input required placeholder="Nama Node" value={newName} onChange={(e) => setNewName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
-                    <input required placeholder="Lokasi (contoh: Lantai 1)" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
-                    <div className="grid grid-cols-2 gap-3">
-                      <input type="number" placeholder="X" value={newX} onChange={(e) => setNewX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                      <input type="number" placeholder="Y" value={newY} onChange={(e) => setNewY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                    </div>
-                    <input placeholder="api_token (opsional, auto wids_...)" value={newToken} onChange={(e) => setNewToken(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                    <button type="submit" disabled={busyNode} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
-                      <Plus className="h-4 w-4" /> {busyNode ? 'Menyimpan...' : 'Tambah Node'}
-                    </button>
-                  </form>
-                ) : (
-                  <>
-                    <form onSubmit={handleUpdateNode} className="slab-3d rounded-3xl p-5 space-y-4">
-                      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                        <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                          <Save className="h-4 w-4 text-brand-300" /> Edit Node #{selectedNode.id}
-                        </h2>
-                        <button type="button" onClick={() => setSelectedNodeId(null)} className="text-[11px] font-bold text-slate-400 hover:text-white">Batal</button>
-                      </div>
-                      <input required value={editName} onChange={(e) => setEditName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
-                      <input required value={editLocation} onChange={(e) => setEditLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+              {!isViewer && (
+                <div className="space-y-6 xl:col-span-5">
+                  {!selectedNode ? (
+                    <form onSubmit={handleCreateNode} className="slab-3d rounded-3xl p-5 space-y-4">
+                      <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                        <Plus className="h-4 w-4 text-brand-300" /> Tambah Node Baru
+                      </h2>
+                      <input required placeholder="Nama Node" value={newName} onChange={(e) => setNewName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                      <input required placeholder="Lokasi (contoh: Lantai 1)" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                       <div className="grid grid-cols-2 gap-3">
-                        <input type="number" value={editX} onChange={(e) => setEditX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                        <input type="number" value={editY} onChange={(e) => setEditY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                        <input type="number" placeholder="X" value={newX} onChange={(e) => setNewX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                        <input type="number" placeholder="Y" value={newY} onChange={(e) => setNewY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
                       </div>
+                      <input placeholder="api_token (opsional, auto wids_...)" value={newToken} onChange={(e) => setNewToken(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
                       <button type="submit" disabled={busyNode} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
-                        <Save className="h-4 w-4" /> Simpan Perubahan
+                        <Plus className="h-4 w-4" /> {busyNode ? 'Menyimpan...' : 'Tambah Node'}
                       </button>
                     </form>
+                  ) : (
+                    <>
+                      <form onSubmit={handleUpdateNode} className="slab-3d rounded-3xl p-5 space-y-4">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                          <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                            <Save className="h-4 w-4 text-brand-300" /> Edit Node #{selectedNode.id}
+                          </h2>
+                          <button type="button" onClick={() => setSelectedNodeId(null)} className="text-[11px] font-bold text-slate-400 hover:text-white">Batal</button>
+                        </div>
+                        <input required value={editName} onChange={(e) => setEditName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                        <input required value={editLocation} onChange={(e) => setEditLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                        <div className="grid grid-cols-2 gap-3">
+                          <input type="number" value={editX} onChange={(e) => setEditX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                          <input type="number" value={editY} onChange={(e) => setEditY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                        </div>
+                        <button type="submit" disabled={busyNode} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
+                          <Save className="h-4 w-4" /> Simpan Perubahan
+                        </button>
+                      </form>
 
-                    <div className="slab-3d rounded-3xl p-5 space-y-4">
-                      <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                        <KeyRound className="h-4 w-4 text-amber-300" /> NODE_TOKEN
-                      </h2>
-                      {latestToken && (
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2.5">
-                          <code className="truncate font-mono text-[11px] font-bold text-emerald-200">{latestToken}</code>
-                          <button type="button" onClick={() => handleCopy(latestToken)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] font-bold text-white">
-                            <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin'}
+                      <div className="slab-3d rounded-3xl p-5 space-y-4">
+                        <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                          <KeyRound className="h-4 w-4 text-amber-300" /> NODE_TOKEN
+                        </h2>
+                        {latestToken && (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2.5">
+                            <code className="truncate font-mono text-[11px] font-bold text-emerald-200">{latestToken}</code>
+                            <button type="button" onClick={() => handleCopy(latestToken)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] font-bold text-white">
+                              <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin'}
+                            </button>
+                          </div>
+                        )}
+                        <button type="button" disabled={busyNode} onClick={handleRotateToken} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200">
+                          <RefreshCw className="h-3.5 w-3.5" /> Regenerate Token Otomatis
+                        </button>
+                        <div className="flex gap-2">
+                          <input placeholder="Set manual (wids_...)" value={manualToken} onChange={(e) => setManualToken(e.target.value)} className="input-3d min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none" />
+                          <button type="button" disabled={busyNode || !manualToken.trim()} onClick={handleSetManualToken} className="btn-3d-ghost rounded-xl px-3.5 py-2 text-xs font-bold text-brand-200">
+                            Simpan
                           </button>
                         </div>
-                      )}
-                      <button type="button" disabled={busyNode} onClick={handleRotateToken} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200">
-                        <RefreshCw className="h-3.5 w-3.5" /> Regenerate Token Otomatis
-                      </button>
-                      <div className="flex gap-2">
-                        <input placeholder="Set manual (wids_...)" value={manualToken} onChange={(e) => setManualToken(e.target.value)} className="input-3d min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none" />
-                        <button type="button" disabled={busyNode || !manualToken.trim()} onClick={handleSetManualToken} className="btn-3d-ghost rounded-xl px-3.5 py-2 text-xs font-bold text-brand-200">
-                          Simpan
-                        </button>
                       </div>
-                    </div>
-                  </>
-                )}
-              </div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          {tab === 'users' && (
+          {tab === 'users' && !isViewer && (
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={handleCreateUser} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
                 <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
@@ -975,10 +995,15 @@ export default function MasterAdminPage() {
                 <input required placeholder="Nama Lengkap" value={uName} onChange={(e) => setUName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                 <input required type="email" placeholder="Email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                 <input required type="password" placeholder="Password" value={uPassword} onChange={(e) => setUPassword(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
-                <select value={uRole} onChange={(e) => setURole(e.target.value as 'shop_admin' | 'mitra' | 'master_admin')} className="input-3d w-full rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none">
+                <select
+                  value={uRole}
+                  onChange={(e) => setURole(e.target.value as Exclude<UserRole, 'client'>)}
+                  className="input-3d w-full rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none"
+                >
                   <option value="mitra">Mitra</option>
                   <option value="shop_admin">Admin Pengelola (shop_admin)</option>
                   <option value="master_admin">Master Admin</option>
+                  <option value="viewer">Viewer (Read-Only / Dosen)</option>
                 </select>
                 <button type="submit" disabled={busyUser} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
                   <Plus className="h-4 w-4" /> {busyUser ? 'Menyimpan...' : 'Buat Akun'}
@@ -1097,12 +1122,12 @@ export default function MasterAdminPage() {
                       <th className="px-4 py-3 font-bold">Pelanggan</th>
                       <th className="px-4 py-3 font-bold">Nominal</th>
                       <th className="px-4 py-3 font-bold">Status / Voucher</th>
-                      <th className="px-5 py-3 text-right font-bold">Aksi</th>
+                      {!isViewer && <th className="px-5 py-3 text-right font-bold">Aksi</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.07]">
                     {orders.length === 0 ? (
-                      <tr><td colSpan={5} className="px-5 py-10 text-center text-slate-400">Belum ada pesanan masuk.</td></tr>
+                      <tr><td colSpan={isViewer ? 4 : 5} className="px-5 py-10 text-center text-slate-400">Belum ada pesanan masuk.</td></tr>
                     ) : (
                       orders.map((o) => (
                         <tr key={o.id} className="hover:bg-brand-400/[0.06]">
@@ -1115,14 +1140,16 @@ export default function MasterAdminPage() {
                             </span>
                             {o.voucher_code && <span className="input-3d ml-2 rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-white">{o.voucher_code}</span>}
                           </td>
-                          <td className="space-x-2 px-5 py-3 text-right">
-                            {o.status === 'pending' && (
-                              <>
-                                <button onClick={() => updateOrder(o.id, 'pay')} className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white"><Check className="h-3 w-3" /> Lunas</button>
-                                <button onClick={() => updateOrder(o.id, 'reject')} className="inline-flex items-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-300"><X className="h-3 w-3" /> Tolak</button>
-                              </>
-                            )}
-                          </td>
+                          {!isViewer && (
+                            <td className="space-x-2 px-5 py-3 text-right">
+                              {o.status === 'pending' && (
+                                <>
+                                  <button onClick={() => updateOrder(o.id, 'pay')} className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white"><Check className="h-3 w-3" /> Lunas</button>
+                                  <button onClick={() => updateOrder(o.id, 'reject')} className="inline-flex items-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-300"><X className="h-3 w-3" /> Tolak</button>
+                                </>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       ))
                     )}
@@ -1134,34 +1161,36 @@ export default function MasterAdminPage() {
 
           {tab === 'vouchers' && (
             <div className="space-y-6">
-              <form onSubmit={handleGenerateVouchers} className="slab-3d rounded-3xl p-5">
-                <h2 className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                  <Wand2 className="h-4 w-4 text-brand-300" /> Generate Voucher Langsung
-                </h2>
-                <div className="grid gap-4 sm:grid-cols-4">
-                  <input type="number" min={1} max={200} required value={genQty} onChange={(e) => setGenQty(Number(e.target.value))} placeholder="Jumlah" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                  <input type="number" min={15} required value={genDuration} onChange={(e) => setGenDuration(Number(e.target.value))} placeholder="Durasi (menit)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
-                  <input value={genPrefix} onChange={(e) => setGenPrefix(e.target.value)} placeholder="Prefix (mis: AXN)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs uppercase text-white outline-none" />
-                  <button type="submit" disabled={busyGen} className="btn-3d flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60">
-                    <Wand2 className="h-4 w-4" /> {busyGen ? 'Membuat...' : 'Generate'}
-                  </button>
-                </div>
-                {generatedCodes.length > 0 && (
-                  <div className="mt-4 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3">
-                    <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-emerald-200">
-                      <span>Kode Baru ({generatedCodes.length})</span>
-                      <button type="button" onClick={() => handleCopy(generatedCodes.join('\n'))} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] text-white">
-                        <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin Semua'}
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-white">
-                      {generatedCodes.map((c) => (
-                        <span key={c} className="rounded-md border border-white/15 bg-slate-950/60 px-2 py-0.5">{c}</span>
-                      ))}
-                    </div>
+              {!isViewer && (
+                <form onSubmit={handleGenerateVouchers} className="slab-3d rounded-3xl p-5">
+                  <h2 className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                    <Wand2 className="h-4 w-4 text-brand-300" /> Generate Voucher Langsung
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-4">
+                    <input type="number" min={1} max={200} required value={genQty} onChange={(e) => setGenQty(Number(e.target.value))} placeholder="Jumlah" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                    <input type="number" min={15} required value={genDuration} onChange={(e) => setGenDuration(Number(e.target.value))} placeholder="Durasi (menit)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                    <input value={genPrefix} onChange={(e) => setGenPrefix(e.target.value)} placeholder="Prefix (mis: AXN)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs uppercase text-white outline-none" />
+                    <button type="submit" disabled={busyGen} className="btn-3d flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60">
+                      <Wand2 className="h-4 w-4" /> {busyGen ? 'Membuat...' : 'Generate'}
+                    </button>
                   </div>
-                )}
-              </form>
+                  {generatedCodes.length > 0 && (
+                    <div className="mt-4 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3">
+                      <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-emerald-200">
+                        <span>Kode Baru ({generatedCodes.length})</span>
+                        <button type="button" onClick={() => handleCopy(generatedCodes.join('\n'))} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] text-white">
+                          <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin Semua'}
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-white">
+                        {generatedCodes.map((c) => (
+                          <span key={c} className="rounded-md border border-white/15 bg-slate-950/60 px-2 py-0.5">{c}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </form>
+              )}
 
               <section className="slab-3d overflow-hidden rounded-3xl">
                 <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">

@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
-export type UserRole = 'master_admin' | 'shop_admin' | 'mitra' | 'client';
+export type UserRole = 'master_admin' | 'shop_admin' | 'mitra' | 'client' | 'viewer';
 
 export type SessionUser = {
   id: number;

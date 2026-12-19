@@ -28,7 +28,7 @@ export default function LoginPage() {
       if (!res.ok) return setError(data.error || 'Email atau kata sandi salah');
 
       const role = data?.user?.role;
-      if (role === 'master_admin') router.push('/admin');
+      if (role === 'master_admin' || role === 'viewer') router.push('/admin');
       else if (role === 'shop_admin') router.push('/admin/toko');
       else if (role === 'mitra') router.push('/mitra');
       else router.push('/');
@@ -56,7 +56,7 @@ export default function LoginPage() {
 
         <div className="glass-login rounded-[30px] px-7 pb-7 pt-14">
           <h1 className="text-center text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]">Masuk ke AXEN</h1>
-          <p className="mt-1 text-center text-xs text-white/85">Master Admin, Admin Toko, atau Mitra</p>
+          <p className="mt-1 text-center text-xs text-white/85">Master Admin, Admin Toko, Mitra, atau Viewer</p>
 
           {error && (
             <div key={error} role="alert" className="anim-shake mt-5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-200">

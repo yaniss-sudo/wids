@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser, hashPassword } from '@/lib/auth-session';
 import { supabaseAdmin } from '@/lib/supabase';
 
-const ALLOWED_ROLES = ['master_admin', 'shop_admin', 'mitra', 'client'] as const;
+const ALLOWED_ROLES = ['master_admin', 'shop_admin', 'mitra', 'client', 'viewer'] as const;
 
 export async function GET() {
   const user = await getSessionUser();
