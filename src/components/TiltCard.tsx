@@ -16,7 +16,7 @@ export function TiltCard({
   children,
   className = '',
   intensity = 10,
-  glareColor = 'rgba(125, 211, 252, 0.22)',
+  glareColor = 'rgba(120, 235, 170, 0.22)',
   onClick,
   asButton = false,
 }: TiltCardProps) {

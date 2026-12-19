@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Shield, Mail, Lock, ArrowLeft, Wifi, Radio } from 'lucide-react';
-import { TiltCard } from '../../components/TiltCard';
+import { ShieldCheck, Mail, Lock, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,130 +17,76 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    setLoading(false);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error || 'Email atau kata sandi salah');
 
-    if (!res.ok) {
-      setError(data.error || 'Email atau kata sandi salah');
-      return;
+      const role = data?.user?.role;
+      if (role === 'master_admin') router.push('/admin');
+      else if (role === 'shop_admin') router.push('/admin/toko');
+      else if (role === 'mitra') router.push('/mitra');
+      else router.push('/');
+    } catch {
+      setError('Tidak bisa terhubung ke server. Coba lagi.');
+    } finally {
+      setLoading(false);
     }
-
-    const role = data?.user?.role;
-    if (role === 'master_admin') router.push('/admin');
-    else if (role === 'shop_admin') router.push('/admin/toko');
-    else if (role === 'mitra') router.push('/mitra');
-    else router.push('/');
   }
 
   return (
-    <div className="scene-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 text-slate-100">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="perspective-grid absolute inset-x-[-20%] top-[32%] h-[74%]" />
-        <div className="orb-drift-a absolute -left-20 top-10 h-96 w-96 rounded-full bg-sky-500/20 blur-[120px]" />
-        <div className="orb-drift-b absolute -right-20 bottom-10 h-[420px] w-[420px] rounded-full bg-indigo-500/24 blur-[120px]" />
-      </div>
+    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/img/wifi-orange.jpg" alt="" className="anim-drift absolute inset-0 -z-20 h-full w-full scale-110 object-cover blur-[14px]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_40%,rgba(14,60,38,0.55),rgba(5,14,11,0.92)_70%)]" />
 
-      <TiltCard
-        intensity={5}
-        glareColor="rgba(125, 211, 252, 0.14)"
-        className="slab-3d-hero beam-border relative z-10 w-full max-w-3xl overflow-hidden rounded-3xl anim-spring"
-      >
-        <div className="grid md:grid-cols-12">
-          <div className="p-6 sm:p-9 md:col-span-7">
-            <div className="flex items-center gap-3">
-              <span className="keycap-3d inline-flex h-11 w-11 items-center justify-center rounded-2xl">
-                <Shield className="h-5 w-5 text-sky-200" />
-              </span>
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-white">AXEN Login</h1>
-                <p className="text-xs text-slate-300/80">Master Admin, Admin Toko, atau Mitra</p>
-              </div>
+      <div className="anim-spring relative w-full max-w-[380px]">
+        <span className="absolute -top-9 left-1/2 z-10 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-[#0b1d16] text-brand-300 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.8)]">
+          <ShieldCheck className="h-8 w-8" />
+        </span>
+
+        <div className="glass-card rounded-[28px] px-7 pb-7 pt-14">
+          <h1 className="text-center text-xl font-bold text-white">Masuk ke AXEN</h1>
+          <p className="mt-1 text-center text-xs text-slate-300">Master Admin, Admin Toko, atau Mitra</p>
+
+          {error && (
+            <div key={error} role="alert" className="anim-shake mt-5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-200">
+              {error}
             </div>
+          )}
 
-            {error && (
-              <div
-                key={error}
-                className="mt-5 rounded-xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300 anim-shake"
-              >
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="mt-6 space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-200">Email</label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-300/60" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="master@axen.local"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="input-3d w-full rounded-xl py-3 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-200">Kata Sandi</label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-300/60" />
-                  <input
-                    type="password"
-                    required
-                    placeholder="Masukkan kata sandi"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="input-3d w-full rounded-xl py-3 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none"
-                  />
-                </div>
-              </div>
-
-              <button
-                disabled={loading}
-                type="submit"
-                className="btn-3d mt-2 w-full rounded-xl py-3 text-sm font-extrabold tracking-wide text-white disabled:opacity-60"
-              >
-                {loading ? 'MEMERIKSA...' : 'MASUK'}
+          <form onSubmit={handleLogin} className="mt-6 space-y-3.5">
+            <label className="relative block">
+              <span className="sr-only">Email</span>
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input type="email" required autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+                className="input-3d w-full rounded-xl py-3.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-400 outline-none" />
+            </label>
+            <label className="relative block">
+              <span className="sr-only">Kata sandi</span>
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input type={show ? 'text' : 'password'} required autoComplete="current-password" placeholder="Kata sandi" value={password} onChange={(e) => setPassword(e.target.value)}
+                className="input-3d w-full rounded-xl py-3.5 pl-10 pr-11 text-sm text-white placeholder-slate-400 outline-none" />
+              <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:text-white">
+                {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
-            </form>
+            </label>
 
-            <div className="mt-6 border-t border-white/10 pt-5">
-              <Link
-                href="/"
-                className="group inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300/80 transition-colors hover:text-sky-300"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-                Kembali ke Toko Voucher
-              </Link>
-            </div>
-          </div>
+            <button disabled={loading} type="submit" className="btn-3d mt-2 w-full rounded-xl py-3.5 text-sm font-bold disabled:opacity-60">
+              {loading ? 'Memeriksa…' : 'Masuk'}
+            </button>
+          </form>
 
-          <div className="relative hidden overflow-hidden border-l border-white/10 bg-[#0d1428]/70 md:col-span-5 md:flex md:items-center md:justify-center">
-            <div className="liquid-a absolute -right-12 -top-12 h-64 w-64 bg-gradient-to-br from-sky-400/45 via-blue-600/35 to-indigo-700/40 blur-sm" />
-            <div className="liquid-b absolute -bottom-16 -left-14 h-72 w-72 bg-gradient-to-tr from-indigo-500/40 via-cyan-500/25 to-blue-700/35 blur-sm" />
-
-            <div className="anim-float-3d relative z-10 flex flex-col items-center rounded-3xl border border-white/25 bg-slate-900/55 px-7 py-8 text-center shadow-2xl backdrop-blur-xl">
-              <div className="relative flex items-center justify-center">
-                <span className="anim-ripple absolute h-16 w-16 rounded-full border border-sky-300/60" />
-                <span className="anim-ripple-delay absolute h-16 w-16 rounded-full border border-indigo-300/50" />
-                <span className="keycap-3d relative flex h-14 w-14 items-center justify-center rounded-2xl">
-                  <Wifi className="h-7 w-7 text-sky-200 stroke-[2.2]" />
-                </span>
-              </div>
-              <div className="mt-5 text-sm font-extrabold tracking-wide text-white">AXEN Control</div>
-              <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-sky-200">
-                <Radio className="h-3.5 w-3.5" /> ESP-Router WIDS
-              </div>
-            </div>
-          </div>
+          <Link href="/" className="group mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 transition-colors hover:text-brand-300">
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" /> Kembali ke toko voucher
+          </Link>
         </div>
-      </TiltCard>
+      </div>
     </div>
   );
 }

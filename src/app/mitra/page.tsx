@@ -143,7 +143,7 @@ export default function MitraPage() {
   if (!user) {
     return (
       <div className="scene-bg flex min-h-screen flex-col items-center justify-center gap-4 font-mono text-xs text-slate-300">
-        <Wifi className="h-6 w-6 animate-pulse text-sky-300" />
+        <Wifi className="h-6 w-6 animate-pulse text-brand-300" />
         <span>Memeriksa akses Mitra...</span>
       </div>
     );
@@ -199,7 +199,7 @@ export default function MitraPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <form onSubmit={handleRequest} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
               <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                <Send className="h-4 w-4 text-sky-300" /> Kirim Request
+                <Send className="h-4 w-4 text-brand-300" /> Kirim Request
               </h2>
               <select
                 value={packageId}
@@ -240,9 +240,9 @@ export default function MitraPage() {
                       <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Belum ada riwayat request.</td></tr>
                     ) : (
                       requests.map((r) => (
-                        <tr key={r.id} className="hover:bg-sky-400/[0.06]">
-                          <td className="px-5 py-3.5 font-mono text-sky-300">#{r.id}</td>
-                          <td className="px-4 py-3.5 font-mono text-sky-200">{r.duration_minutes} mnt</td>
+                        <tr key={r.id} className="hover:bg-brand-400/[0.06]">
+                          <td className="px-5 py-3.5 font-mono text-brand-300">#{r.id}</td>
+                          <td className="px-4 py-3.5 font-mono text-brand-200">{r.duration_minutes} mnt</td>
                           <td className="px-4 py-3.5 font-mono font-bold text-white">{r.quantity} pcs</td>
                           <td className="px-4 py-3.5 text-slate-300">{r.note || '-'}</td>
                           <td className="px-5 py-3.5 font-semibold uppercase text-slate-200">{r.status || 'pending'}</td>
@@ -260,7 +260,7 @@ export default function MitraPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <form onSubmit={handlePayment} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
               <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                <Send className="h-4 w-4 text-sky-300" /> Kirim Pembayaran
+                <Send className="h-4 w-4 text-brand-300" /> Kirim Pembayaran
               </h2>
               <input required type="number" min={1000} placeholder="Nominal (Rp)" value={amount || ''} onChange={(e) => setAmount(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
               <input required placeholder="Link bukti transfer (URL)" value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
@@ -292,11 +292,11 @@ export default function MitraPage() {
                       <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-400">Belum ada riwayat pembayaran.</td></tr>
                     ) : (
                       payments.map((p) => (
-                        <tr key={p.id} className="hover:bg-sky-400/[0.06]">
+                        <tr key={p.id} className="hover:bg-brand-400/[0.06]">
                           <td className="px-5 py-3.5 font-mono font-bold text-white">Rp{Number(p.amount).toLocaleString('id-ID')}</td>
                           <td className="px-4 py-3.5">
                             {p.proof_url ? (
-                              <a href={p.proof_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sky-300 hover:underline">
+                              <a href={p.proof_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
                                 <ExternalLink className="h-3 w-3" /> Buka
                               </a>
                             ) : '-'}

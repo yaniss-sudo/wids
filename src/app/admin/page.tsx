@@ -28,6 +28,8 @@ import {
   Gauge,
 } from 'lucide-react';
 import { SidebarShell } from '../../components/SidebarShell';
+import { OverviewPanel } from '../../components/OverviewPanel';
+import type { WaveRow } from '../../components/OverviewPanel';
 
 type SessionUser = {
   id: number;
@@ -145,6 +147,7 @@ export default function MasterAdminPage() {
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
   const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [waves, setWaves] = useState<WaveRow[]>([]);
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -207,6 +210,7 @@ export default function MasterAdminPage() {
       const ov = await ovRes.json();
       setLogs(ov.logs || []);
       setVouchers(ov.vouchers || []);
+      setWaves(ov.waves || []);
       if (!nodesRes.ok && ov.nodes) setNodes(ov.nodes);
     }
     if (nodesRes.ok) {
@@ -436,9 +440,9 @@ export default function MasterAdminPage() {
     return (
       <div className="scene-bg flex min-h-screen flex-col items-center justify-center gap-4 font-mono text-xs text-slate-300">
         <div className="relative flex items-center justify-center">
-          <span className="anim-ripple absolute h-14 w-14 rounded-full border border-sky-400/50" />
+          <span className="anim-ripple absolute h-14 w-14 rounded-full border border-brand-400/50" />
           <span className="keycap-3d relative flex h-12 w-12 items-center justify-center rounded-2xl">
-            <Wifi className="h-5 w-5 text-sky-200" />
+            <Wifi className="h-5 w-5 text-brand-200" />
           </span>
         </div>
         <span>Memeriksa akses Master Admin AXEN...</span>
@@ -462,6 +466,9 @@ export default function MasterAdminPage() {
   const effectiveLogs = securityLogs.length > 0 ? securityLogs : logs;
   const criticalCount = effectiveLogs.filter((l) => l.severity === 'CRITICAL').length;
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+  const paidOrders = orders.filter((o) => o.status === 'paid');
+  const paidTotal = paidOrders.reduce((a, o) => a + (Number(o.amount) || 0), 0);
+  const vouchersAvailable = vouchers.filter((v) => v.status === 'available').length;
 
   const initials = user.name
     .split(/\s+/)
@@ -580,12 +587,12 @@ export default function MasterAdminPage() {
 
         <div className="slab-3d mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 rounded-2xl px-5 py-3.5 text-xs font-semibold text-slate-300 anim-up anim-d1">
           <span className="inline-flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-sky-300" />
+            <Cpu className="h-4 w-4 text-brand-300" />
             Node Online: <strong className="font-mono text-sm text-white tabular-nums">{onlineCount}/{totalNodesCount}</strong>
           </span>
           <span className="inline-flex items-center gap-2">
-            <Gauge className="h-4 w-4 text-cyan-300" />
-            Upload Total: <strong className="font-mono text-sm text-cyan-200 tabular-nums">{totalUploadKbps.toLocaleString('id-ID')} kbps</strong>
+            <Gauge className="h-4 w-4 text-brand-300" />
+            Upload Total: <strong className="font-mono text-sm text-brand-200 tabular-nums">{totalUploadKbps.toLocaleString('id-ID')} kbps</strong>
           </span>
           <span className="inline-flex items-center gap-2">
             <Activity className="h-4 w-4 text-amber-300" />
@@ -619,7 +626,7 @@ export default function MasterAdminPage() {
               <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {nodeMetrics.length === 0 ? (
                   <div className="slab-3d col-span-full rounded-3xl p-8 text-center text-xs text-slate-400">
-                    Belum ada telemetri node dari <code className="font-mono text-sky-300">GET /api/admin/monitoring</code>.
+                    Belum ada telemetri node dari <code className="font-mono text-brand-300">GET /api/admin/monitoring</code>.
                   </div>
                 ) : (
                   nodeMetrics.map((m, idx) => {
@@ -655,7 +662,7 @@ export default function MasterAdminPage() {
                         </div>
 
                         <div>
-                          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-sky-300/90">
+                          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-brand-300/90">
                             Jaringan
                           </div>
                           <div className="grid grid-cols-2 gap-2 font-mono text-xs">
@@ -693,7 +700,7 @@ export default function MasterAdminPage() {
                             </div>
                             <div className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
                               <div className="text-[9px] text-slate-400">Probe</div>
-                              <div className="font-bold text-sky-200">{fmtNum(m.attack?.probe_pps)}</div>
+                              <div className="font-bold text-brand-200">{fmtNum(m.attack?.probe_pps)}</div>
                             </div>
                           </div>
                           <div className="mt-2.5 space-y-1 rounded-xl border border-white/10 bg-slate-950/35 px-3 py-2 font-mono text-[11px] text-slate-300">
@@ -725,7 +732,7 @@ export default function MasterAdminPage() {
                     <ShieldAlert className="h-4 w-4 text-rose-300" />
                     Riwayat Insiden Keamanan (security_logs)
                   </h2>
-                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">
                     {securityLogs.length}
                   </span>
                 </div>
@@ -751,7 +758,7 @@ export default function MasterAdminPage() {
                         </tr>
                       ) : (
                         securityLogs.map((s) => (
-                          <tr key={s.id} className="hover:bg-sky-400/[0.06]">
+                          <tr key={s.id} className="hover:bg-brand-400/[0.06]">
                             <td className="px-5 py-3.5 font-mono text-slate-300">
                               {s.created_at ? new Date(s.created_at).toLocaleTimeString('id-ID') : '-'}
                             </td>
@@ -770,7 +777,7 @@ export default function MasterAdminPage() {
                                 {s.severity || 'INFO'}
                               </span>
                             </td>
-                            <td className="px-4 py-3.5 font-mono text-sky-200">{s.metric_value || '-'}</td>
+                            <td className="px-4 py-3.5 font-mono text-brand-200">{s.metric_value || '-'}</td>
                             <td className="px-4 py-3.5 font-mono text-rose-200">
                               {s.attacker_mac || s.source_mac || '-'}
                             </td>
@@ -792,7 +799,7 @@ export default function MasterAdminPage() {
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                        <MapPin className="h-4 w-4 text-sky-300" />
+                        <MapPin className="h-4 w-4 text-brand-300" />
                         Denah Koordinat Node ({PLAN_W} × {PLAN_H})
                       </h2>
                       <p className="mt-0.5 text-[11px] text-slate-400">
@@ -808,7 +815,7 @@ export default function MasterAdminPage() {
                   <div
                     ref={planRef}
                     onClick={handlePlanClick}
-                    className="relative aspect-[600/340] w-full cursor-crosshair overflow-hidden rounded-2xl border border-sky-300/25 bg-[#070d1c]"
+                    className="relative aspect-[600/340] w-full cursor-crosshair overflow-hidden rounded-2xl border border-brand-300/25 bg-[#08120f]"
                     style={{
                       backgroundImage:
                         'linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)',
@@ -833,7 +840,7 @@ export default function MasterAdminPage() {
                         >
                           <span
                             className={`flex h-4 w-4 items-center justify-center rounded-full ring-2 transition ${
-                              isSel ? 'scale-125 bg-sky-400 ring-white shadow-[0_0_16px_rgba(56,189,248,0.95)]' : online ? 'bg-emerald-400 ring-[#070d1c]' : 'bg-slate-400 ring-[#070d1c]'
+                              isSel ? 'scale-125 bg-brand-400 ring-white shadow-[0_0_16px_rgba(61,220,132,0.95)]' : online ? 'bg-emerald-400 ring-[#08120f]' : 'bg-slate-400 ring-[#08120f]'
                             }`}
                           />
                           <span className="mt-1 block whitespace-nowrap rounded-md border border-white/15 bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-100">
@@ -853,9 +860,9 @@ export default function MasterAdminPage() {
                 <section className="slab-3d overflow-hidden rounded-3xl">
                   <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                     <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                      <Cpu className="h-4 w-4 text-sky-300" /> Daftar Node
+                      <Cpu className="h-4 w-4 text-brand-300" /> Daftar Node
                     </h2>
-                    <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{nodes.length}</span>
+                    <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">{nodes.length}</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -874,10 +881,10 @@ export default function MasterAdminPage() {
                           nodes.map((n) => {
                             const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
                             return (
-                              <tr key={n.id} onClick={() => setSelectedNodeId(n.id)} className={`cursor-pointer transition-colors ${n.id === selectedNodeId ? 'bg-sky-500/15' : 'hover:bg-sky-400/[0.06]'}`}>
+                              <tr key={n.id} onClick={() => setSelectedNodeId(n.id)} className={`cursor-pointer transition-colors ${n.id === selectedNodeId ? 'bg-brand-500/15' : 'hover:bg-brand-400/[0.06]'}`}>
                                 <td className="px-5 py-3.5 font-bold text-white">{n.name}</td>
                                 <td className="px-4 py-3.5 text-slate-300">{n.location || '-'}</td>
-                                <td className="px-4 py-3.5 font-mono text-sky-200">({n.floor_plan_x ?? 0}, {n.floor_plan_y ?? 0})</td>
+                                <td className="px-4 py-3.5 font-mono text-brand-200">({n.floor_plan_x ?? 0}, {n.floor_plan_y ?? 0})</td>
                                 <td className="px-5 py-3.5">
                                   <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${online ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300' : 'border-white/15 bg-white/[0.05] text-slate-400'}`}>
                                     {online ? 'Online' : 'Offline'}
@@ -897,7 +904,7 @@ export default function MasterAdminPage() {
                 {!selectedNode ? (
                   <form onSubmit={handleCreateNode} className="slab-3d rounded-3xl p-5 space-y-4">
                     <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                      <Plus className="h-4 w-4 text-sky-300" /> Tambah Node Baru
+                      <Plus className="h-4 w-4 text-brand-300" /> Tambah Node Baru
                     </h2>
                     <input required placeholder="Nama Node" value={newName} onChange={(e) => setNewName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                     <input required placeholder="Lokasi (contoh: Lantai 1)" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
@@ -915,7 +922,7 @@ export default function MasterAdminPage() {
                     <form onSubmit={handleUpdateNode} className="slab-3d rounded-3xl p-5 space-y-4">
                       <div className="flex items-center justify-between border-b border-white/10 pb-3">
                         <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                          <Save className="h-4 w-4 text-sky-300" /> Edit Node #{selectedNode.id}
+                          <Save className="h-4 w-4 text-brand-300" /> Edit Node #{selectedNode.id}
                         </h2>
                         <button type="button" onClick={() => setSelectedNodeId(null)} className="text-[11px] font-bold text-slate-400 hover:text-white">Batal</button>
                       </div>
@@ -947,7 +954,7 @@ export default function MasterAdminPage() {
                       </button>
                       <div className="flex gap-2">
                         <input placeholder="Set manual (wids_...)" value={manualToken} onChange={(e) => setManualToken(e.target.value)} className="input-3d min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none" />
-                        <button type="button" disabled={busyNode || !manualToken.trim()} onClick={handleSetManualToken} className="btn-3d-ghost rounded-xl px-3.5 py-2 text-xs font-bold text-sky-200">
+                        <button type="button" disabled={busyNode || !manualToken.trim()} onClick={handleSetManualToken} className="btn-3d-ghost rounded-xl px-3.5 py-2 text-xs font-bold text-brand-200">
                           Simpan
                         </button>
                       </div>
@@ -962,7 +969,7 @@ export default function MasterAdminPage() {
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={handleCreateUser} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
                 <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                  <Plus className="h-4 w-4 text-sky-300" /> Buat Akun Baru
+                  <Plus className="h-4 w-4 text-brand-300" /> Buat Akun Baru
                 </h2>
                 <input required placeholder="Nama Lengkap" value={uName} onChange={(e) => setUName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                 <input required type="email" placeholder="Email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
@@ -980,9 +987,9 @@ export default function MasterAdminPage() {
               <section className="slab-3d overflow-hidden rounded-3xl lg:col-span-8">
                 <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                   <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                    <Users className="h-4 w-4 text-sky-300" /> Daftar Akun
+                    <Users className="h-4 w-4 text-brand-300" /> Daftar Akun
                   </h2>
-                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{usersList.length}</span>
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">{usersList.length}</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -998,11 +1005,11 @@ export default function MasterAdminPage() {
                         <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-400">Belum ada akun.</td></tr>
                       ) : (
                         usersList.map((u) => (
-                          <tr key={u.id} className="hover:bg-sky-400/[0.06]">
+                          <tr key={u.id} className="hover:bg-brand-400/[0.06]">
                             <td className="px-5 py-3.5 font-bold text-white">{u.name}</td>
                             <td className="px-4 py-3.5 font-mono text-slate-300">{u.email}</td>
                             <td className="px-5 py-3.5">
-                              <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sky-200">
+                              <span className="rounded-full border border-brand-400/30 bg-brand-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-brand-200">
                                 {u.role}
                               </span>
                             </td>
@@ -1016,13 +1023,25 @@ export default function MasterAdminPage() {
             </div>
           )}
 
+          {tab === 'overview' && (
+            <OverviewPanel
+              onlineCount={onlineCount}
+              totalNodes={totalNodesCount}
+              criticalCount={criticalCount}
+              waves={waves}
+              paidTotal={paidTotal}
+              paidCount={paidOrders.length}
+              vouchersAvailable={vouchersAvailable}
+            />
+          )}
+
           {(tab === 'overview' || tab === 'logs') && (
             <section className="slab-3d beam-border overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                  <ShieldAlert className="h-4 w-4 text-sky-300" /> Log Serangan WIDS (Project 1 — AXEN)
+                  <ShieldAlert className="h-4 w-4 text-brand-300" /> Log Serangan WIDS (Project 1 — AXEN)
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{effectiveLogs.length}</span>
+                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">{effectiveLogs.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -1041,7 +1060,7 @@ export default function MasterAdminPage() {
                       <tr><td colSpan={6} className="px-5 py-10 text-center text-slate-400">Belum ada log serangan.</td></tr>
                     ) : (
                       effectiveLogs.map((l) => (
-                        <tr key={l.id} className="hover:bg-sky-400/[0.06]">
+                        <tr key={l.id} className="hover:bg-brand-400/[0.06]">
                           <td className="px-5 py-3.5 font-mono text-slate-300">{l.created_at ? new Date(l.created_at).toLocaleTimeString('id-ID') : '-'}</td>
                           <td className="px-4 py-3.5 text-slate-100">{'node_name' in l && l.node_name ? l.node_name : l.nodes?.name || '-'}</td>
                           <td className="px-4 py-3.5 font-bold text-white">{l.category || '-'}</td>
@@ -1050,7 +1069,7 @@ export default function MasterAdminPage() {
                               {l.severity || 'INFO'}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-sky-200">{l.metric_value || '-'}</td>
+                          <td className="px-4 py-3.5 font-mono text-brand-200">{l.metric_value || '-'}</td>
                           <td className="px-5 py-3.5 font-mono text-slate-300">{'attacker_mac' in l && l.attacker_mac ? l.attacker_mac : l.source_mac || '-'}</td>
                         </tr>
                       ))
@@ -1065,9 +1084,9 @@ export default function MasterAdminPage() {
             <section className="slab-3d overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                  <ShoppingBag className="h-4 w-4 text-sky-300" /> Pesanan Toko Voucher
+                  <ShoppingBag className="h-4 w-4 text-brand-300" /> Pesanan Toko Voucher
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{orders.length}</span>
+                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">{orders.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -1085,8 +1104,8 @@ export default function MasterAdminPage() {
                       <tr><td colSpan={5} className="px-5 py-10 text-center text-slate-400">Belum ada pesanan masuk.</td></tr>
                     ) : (
                       orders.map((o) => (
-                        <tr key={o.id} className="hover:bg-sky-400/[0.06]">
-                          <td className="px-5 py-3.5 font-mono font-bold text-sky-300">{o.order_code}</td>
+                        <tr key={o.id} className="hover:bg-brand-400/[0.06]">
+                          <td className="px-5 py-3.5 font-mono font-bold text-brand-300">{o.order_code}</td>
                           <td className="px-4 py-3.5 text-slate-100">{o.customer_name} <span className="font-mono text-slate-400">({o.whatsapp})</span></td>
                           <td className="px-4 py-3.5 font-mono font-bold text-white">Rp{o.amount.toLocaleString('id-ID')}</td>
                           <td className="px-4 py-3.5">
@@ -1116,7 +1135,7 @@ export default function MasterAdminPage() {
             <div className="space-y-6">
               <form onSubmit={handleGenerateVouchers} className="slab-3d rounded-3xl p-5">
                 <h2 className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                  <Wand2 className="h-4 w-4 text-sky-300" /> Generate Voucher Langsung
+                  <Wand2 className="h-4 w-4 text-brand-300" /> Generate Voucher Langsung
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-4">
                   <input type="number" min={1} max={200} required value={genQty} onChange={(e) => setGenQty(Number(e.target.value))} placeholder="Jumlah" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
@@ -1146,9 +1165,9 @@ export default function MasterAdminPage() {
               <section className="slab-3d overflow-hidden rounded-3xl">
                 <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                   <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                    <Ticket className="h-4 w-4 text-sky-300" /> Daftar Voucher
+                    <Ticket className="h-4 w-4 text-brand-300" /> Daftar Voucher
                   </h2>
-                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{vouchers.length}</span>
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-200">{vouchers.length}</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -1165,9 +1184,9 @@ export default function MasterAdminPage() {
                         <tr><td colSpan={4} className="px-5 py-10 text-center text-slate-400">Belum ada voucher.</td></tr>
                       ) : (
                         vouchers.map((v) => (
-                          <tr key={v.id} className="hover:bg-sky-400/[0.06]">
+                          <tr key={v.id} className="hover:bg-brand-400/[0.06]">
                             <td className="px-5 py-3.5"><span className="input-3d rounded-lg px-2.5 py-1 font-mono font-bold text-white">{v.code}</span></td>
-                            <td className="px-4 py-3.5 font-mono text-sky-200">{v.duration_minutes} mnt</td>
+                            <td className="px-4 py-3.5 font-mono text-brand-200">{v.duration_minutes} mnt</td>
                             <td className="px-4 py-3.5 font-semibold text-slate-200">{v.status}</td>
                             <td className="px-5 py-3.5 font-mono text-slate-300">{v.mac_address || '-'}</td>
                           </tr>

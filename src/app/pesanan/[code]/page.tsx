@@ -45,18 +45,18 @@ function OrderStatusContent() {
     <div className="scene-bg relative min-h-screen overflow-x-hidden pb-14 text-slate-100">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="perspective-grid absolute inset-x-[-20%] top-[28%] h-[78%]" />
-        <div className="orb-drift-a absolute -left-24 top-12 h-96 w-96 rounded-full bg-sky-500/20 blur-[110px]" />
-        <div className="orb-drift-b absolute -right-24 bottom-16 h-[420px] w-[420px] rounded-full bg-indigo-500/22 blur-[120px]" />
+        <div className="orb-drift-a absolute -left-24 top-12 h-96 w-96 rounded-full bg-brand-500/20 blur-[110px]" />
+        <div className="orb-drift-b absolute -right-24 bottom-16 h-[420px] w-[420px] rounded-full bg-ember-500/22 blur-[120px]" />
       </div>
 
       <header className="sticky top-0 z-30 px-4 py-3.5 sm:px-6 anim-up">
         <div className="glass-nav mx-auto flex max-w-3xl items-center justify-between rounded-2xl px-4 py-2.5 sm:px-5">
           <Link href="/" className="group flex items-center gap-2.5 font-bold tracking-tight text-white">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 shadow-[0_4px_0_rgba(21,52,145,0.9),0_8px_18px_rgba(56,189,248,0.35)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 shadow-[0_4px_0_rgba(12,72,44,0.9),0_8px_18px_rgba(61,220,132,0.35)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
               <Wifi className="h-4 w-4 text-white stroke-[2.5]" />
             </span>
             <span className="text-sm tracking-wide">
-              AXEN <span className="font-normal text-sky-300/80">WiFi</span>
+              AXEN <span className="font-normal text-brand-300/80">WiFi</span>
             </span>
           </Link>
           <Link
@@ -72,9 +72,9 @@ function OrderStatusContent() {
         {!order ? (
           <div className="slab-3d-hero beam-border flex flex-col items-center gap-4 overflow-hidden rounded-3xl p-10 text-center text-sm text-slate-300 anim-spring">
             <div className="relative flex items-center justify-center">
-              <span className="anim-ripple absolute h-14 w-14 rounded-full border border-sky-400/50" />
+              <span className="anim-ripple absolute h-14 w-14 rounded-full border border-brand-400/50" />
               <span className="keycap-3d relative flex h-12 w-12 items-center justify-center rounded-2xl">
-                <Wifi className="h-5 w-5 text-sky-200" />
+                <Wifi className="h-5 w-5 text-brand-200" />
               </span>
             </div>
             <div>
@@ -84,18 +84,18 @@ function OrderStatusContent() {
         ) : (
           <TiltCard
             intensity={4}
-            glareColor="rgba(125, 211, 252, 0.14)"
+            glareColor="rgba(120, 235, 170, 0.14)"
             className="slab-3d-hero beam-border overflow-hidden rounded-3xl p-6 sm:p-8 anim-spring"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/12 pb-5">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-sky-300">Pesanan</div>
+                <div className="text-[11px] font-bold uppercase tracking-widest text-brand-300">Pesanan</div>
                 <div className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-white">
                   {order.order_code}
                 </div>
                 <div className="mt-1 text-xs text-slate-300">
                   {order.packages?.name || 'Paket WiFi'} ·{' '}
-                  <span className="font-mono font-bold text-sky-300 tabular-nums">
+                  <span className="font-mono font-bold text-brand-300 tabular-nums">
                     Rp{order.amount.toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -123,7 +123,7 @@ function OrderStatusContent() {
                 <div className="mt-6 space-y-4">
                   <div className="slab-3d rounded-2xl p-5">
                     <div className="flex items-center gap-2 text-sm font-extrabold text-white">
-                      <Building2 className="h-4 w-4 text-sky-300" />
+                      <Building2 className="h-4 w-4 text-brand-300" />
                       Instruksi Pembayaran
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-slate-300">
@@ -131,7 +131,7 @@ function OrderStatusContent() {
                       <span className="font-mono font-bold text-white tabular-nums">
                         Rp{order.amount.toLocaleString('id-ID')}
                       </span>{' '}
-                      dan cantumkan kode <span className="font-mono font-bold text-sky-300">{order.order_code}</span>.
+                      dan cantumkan kode <span className="font-mono font-bold text-brand-300">{order.order_code}</span>.
                     </p>
 
                     <div className="input-3d mt-4 flex items-center justify-between gap-3 rounded-xl px-4 py-3.5">
@@ -149,7 +149,7 @@ function OrderStatusContent() {
                         {copied === 'rek' ? (
                           <Check className="h-3.5 w-3.5 text-emerald-400" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5 text-sky-300" />
+                          <Copy className="h-3.5 w-3.5 text-brand-300" />
                         )}
                         {copied === 'rek' ? 'Disalin' : 'Salin'}
                       </button>
@@ -179,9 +179,9 @@ function OrderStatusContent() {
                 <div className="mt-6 space-y-5">
                   <div className="slab-3d-selected beam-border relative overflow-hidden rounded-2xl p-6 text-center">
                     <div className="relative mx-auto mb-3 flex h-12 w-12 items-center justify-center">
-                      <span className="anim-ripple absolute h-12 w-12 rounded-full border border-sky-300/55" />
+                      <span className="anim-ripple absolute h-12 w-12 rounded-full border border-brand-300/55" />
                       <span className="keycap-3d relative flex h-11 w-11 items-center justify-center rounded-2xl">
-                        <Wifi className="h-5 w-5 text-sky-200" />
+                        <Wifi className="h-5 w-5 text-brand-200" />
                       </span>
                     </div>
                     <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
@@ -201,17 +201,17 @@ function OrderStatusContent() {
 
                   <ol className="slab-3d space-y-2.5 rounded-2xl p-4 text-xs leading-relaxed text-slate-200">
                     <li className="flex items-start gap-3">
-                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-sky-200">1</span>
+                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-brand-200">1</span>
                       <span>
-                        Sambungkan perangkat ke Wi-Fi <strong className="font-mono text-sky-200">ESP-Router</strong>.
+                        Sambungkan perangkat ke Wi-Fi <strong className="font-mono text-brand-200">ESP-Router</strong>.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-sky-200">2</span>
+                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-brand-200">2</span>
                       <span>Buka halaman login yang muncul, lalu masukkan kode di atas.</span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-sky-200">3</span>
+                      <span className="keycap-3d mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold text-brand-200">3</span>
                       <span>Waktu mulai dihitung saat kode pertama kali dipakai.</span>
                     </li>
                   </ol>
@@ -237,9 +237,9 @@ export default function OrderStatusPage() {
       fallback={
         <div className="scene-bg flex min-h-screen flex-col items-center justify-center gap-4 font-mono text-xs text-slate-300">
           <div className="relative flex items-center justify-center">
-            <span className="anim-ripple absolute h-14 w-14 rounded-full border border-sky-400/50" />
+            <span className="anim-ripple absolute h-14 w-14 rounded-full border border-brand-400/50" />
             <span className="keycap-3d relative flex h-12 w-12 items-center justify-center rounded-2xl">
-              <Wifi className="h-5 w-5 text-sky-200" />
+              <Wifi className="h-5 w-5 text-brand-200" />
             </span>
           </div>
           <span>Memuat halaman pesanan...</span>

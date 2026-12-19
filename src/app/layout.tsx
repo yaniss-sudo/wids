@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Montserrat, Inter } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Montserrat = judul (seperti referensi landing), Inter = UI & data (seperti referensi dasbor)
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "AXEN WiFi",
@@ -19,11 +13,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="min-h-full flex flex-col bg-[#0b0f19] text-slate-100 font-sans selection:bg-blue-500/30 selection:text-blue-100">
+    <html lang="id" className={`${montserrat.variable} ${inter.variable} h-full antialiased dark`}>
+      <body className="min-h-full flex flex-col bg-[#07110f] font-sans text-slate-100 selection:bg-brand-400/30 selection:text-brand-100">
         {children}
       </body>
     </html>

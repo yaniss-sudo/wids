@@ -162,7 +162,7 @@ export default function ShopAdminPage() {
   if (!user) {
     return (
       <div className="scene-bg flex min-h-screen flex-col items-center justify-center gap-4 font-mono text-xs text-slate-300">
-        <Wifi className="h-6 w-6 animate-pulse text-sky-300" />
+        <Wifi className="h-6 w-6 animate-pulse text-brand-300" />
         <span>Memeriksa akses Admin Pengelola...</span>
       </div>
     );
@@ -210,13 +210,13 @@ export default function ShopAdminPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <form onSubmit={handleCreatePackage} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
               <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
-                <Plus className="h-4 w-4 text-sky-300" /> Tambah Paket
+                <Plus className="h-4 w-4 text-brand-300" /> Tambah Paket
               </h2>
               <input required placeholder="Nama Paket (mis: 3 Jam)" value={pName} onChange={(e) => setPName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
               <input required type="number" min={1} placeholder="Durasi (menit)" value={pDuration} onChange={(e) => setPDuration(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
               <input required type="number" min={0} placeholder="Harga (Rp)" value={pPrice} onChange={(e) => setPPrice(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                <input type="checkbox" checked={pActive} onChange={(e) => setPActive(e.target.checked)} className="h-4 w-4 accent-sky-400" />
+                <input type="checkbox" checked={pActive} onChange={(e) => setPActive(e.target.checked)} className="h-4 w-4 accent-brand-400" />
                 Aktifkan paket
               </label>
               <button type="submit" disabled={busyPkg} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
@@ -240,9 +240,9 @@ export default function ShopAdminPage() {
                       <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-400">Belum ada paket.</td></tr>
                     ) : (
                       packages.map((p) => (
-                        <tr key={p.id} className="hover:bg-sky-400/[0.06]">
+                        <tr key={p.id} className="hover:bg-brand-400/[0.06]">
                           <td className="px-5 py-3.5 font-bold text-white">{p.name}</td>
-                          <td className="px-4 py-3.5 font-mono text-sky-200">{p.duration_minutes} mnt</td>
+                          <td className="px-4 py-3.5 font-mono text-brand-200">{p.duration_minutes} mnt</td>
                           <td className="px-4 py-3.5 font-mono font-bold text-white">Rp{Number(p.price).toLocaleString('id-ID')}</td>
                           <td className="px-5 py-3.5">
                             <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${p.is_active ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300' : 'border-white/15 bg-white/[0.05] text-slate-400'}`}>
@@ -277,7 +277,7 @@ export default function ShopAdminPage() {
                     <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Belum ada pembayaran mitra.</td></tr>
                   ) : (
                     payments.map((pay) => (
-                      <tr key={pay.id} className="hover:bg-sky-400/[0.06]">
+                      <tr key={pay.id} className="hover:bg-brand-400/[0.06]">
                         <td className="px-5 py-3.5">
                           <div className="font-bold text-white">{pay.mitra?.name || `Pembayaran #${pay.id}`}</div>
                           {pay.note && <div className="text-[11px] text-slate-400">{pay.note}</div>}
@@ -285,7 +285,7 @@ export default function ShopAdminPage() {
                         <td className="px-4 py-3.5 font-mono font-bold text-white">Rp{Number(pay.amount).toLocaleString('id-ID')}</td>
                         <td className="px-4 py-3.5">
                           {pay.proof_url ? (
-                            <a href={pay.proof_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-500/25">
+                            <a href={pay.proof_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-brand-400/30 bg-brand-500/15 px-2.5 py-1 text-[11px] font-bold text-brand-200 hover:bg-brand-500/25">
                               <ExternalLink className="h-3 w-3" /> Lihat Bukti
                             </a>
                           ) : (
@@ -353,10 +353,10 @@ export default function ShopAdminPage() {
                     <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-400">Belum ada request voucher.</td></tr>
                   ) : (
                     requests.map((r) => (
-                      <tr key={r.id} className="hover:bg-sky-400/[0.06]">
-                        <td className="px-5 py-3.5 font-mono text-sky-300">#{r.id}</td>
+                      <tr key={r.id} className="hover:bg-brand-400/[0.06]">
+                        <td className="px-5 py-3.5 font-mono text-brand-300">#{r.id}</td>
                         <td className="px-4 py-3.5 font-bold text-white">{r.mitra?.name || '-'}</td>
-                        <td className="px-4 py-3.5 font-mono text-sky-200">{r.duration_minutes} mnt</td>
+                        <td className="px-4 py-3.5 font-mono text-brand-200">{r.duration_minutes} mnt</td>
                         <td className="px-4 py-3.5 font-mono font-bold text-white">{r.quantity} pcs</td>
                         <td className="px-4 py-3.5 text-slate-300">{r.note || '-'}</td>
                         <td className="px-5 py-3.5 font-semibold uppercase text-slate-200">{r.status || 'pending'}</td>

@@ -317,7 +317,7 @@ export function SidebarShell({
             {child.badge ? (
               <span
                 className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                  child.badgeClassName ?? 'border-sky-400/30 bg-sky-500/15 text-sky-200'
+                  child.badgeClassName ?? 'border-brand-400/30 bg-brand-500/15 text-brand-200'
                 }`}
               >
                 {child.badge}
@@ -379,7 +379,7 @@ export function SidebarShell({
               ? 'nav-pill-active text-white'
               : activeGroup
               ? isOpen
-                ? 'border border-sky-300/25 bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                ? 'border border-brand-300/25 bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
                 : 'nav-pill-active text-white'
               : 'border border-transparent text-slate-300/80 hover:bg-white/[0.06] hover:text-white'
           }`;
@@ -388,11 +388,11 @@ export function SidebarShell({
             <span className="relative flex h-full w-[42px] shrink-0 items-center justify-center">
               <Icon
                 className={`h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-105 ${
-                  activeGroup ? 'text-sky-300' : 'text-slate-400 group-hover:text-sky-200'
+                  activeGroup ? 'text-brand-300' : 'text-slate-400 group-hover:text-brand-200'
                 }`}
               />
               {!isOpen && hasAnyBadge && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-sky-400 ring-2 ring-[#0c1324]" />
+                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-400 ring-2 ring-[#0d1a16]" />
               )}
             </span>
           );
@@ -469,7 +469,7 @@ export function SidebarShell({
           const badgeNode = item.badge ? (
             <span
               className={`shrink-0 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                item.badgeClassName ?? 'border-sky-400/30 bg-sky-500/15 text-sky-200'
+                item.badgeClassName ?? 'border-brand-400/30 bg-brand-500/15 text-brand-200'
               }`}
             >
               {item.badge}
@@ -544,7 +544,7 @@ export function SidebarShell({
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
-                    <Icon className={`h-[18px] w-[18px] shrink-0 ${activeGroup ? 'text-sky-300' : 'text-slate-400'}`} />
+                    <Icon className={`h-[18px] w-[18px] shrink-0 ${activeGroup ? 'text-brand-300' : 'text-slate-400'}`} />
                     <span className="truncate">{item.label}</span>
                   </button>
                   <ChevronUp
@@ -572,13 +572,13 @@ export function SidebarShell({
           const content = (
             <>
               <span className="flex min-w-0 items-center gap-2.5">
-                <Icon className={`h-[18px] w-[18px] shrink-0 ${activeGroup ? 'text-sky-300' : 'text-slate-400'}`} />
+                <Icon className={`h-[18px] w-[18px] shrink-0 ${activeGroup ? 'text-brand-300' : 'text-slate-400'}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge ? (
                 <span
                   className={`shrink-0 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                    item.badgeClassName ?? 'border-sky-400/30 bg-sky-500/15 text-sky-200'
+                    item.badgeClassName ?? 'border-brand-400/30 bg-brand-500/15 text-brand-200'
                   }`}
                 >
                   {item.badge}
@@ -636,7 +636,7 @@ export function SidebarShell({
             const inner = (
               <>
                 <span className="flex h-full w-[42px] shrink-0 items-center justify-center">
-                  <Icon className={`h-4 w-4 ${isDanger ? 'text-rose-300' : 'text-sky-300'}`} />
+                  <Icon className={`h-4 w-4 ${isDanger ? 'text-rose-300' : 'text-brand-300'}`} />
                 </span>
                 <span
                   className={`whitespace-nowrap pr-3 transition-opacity duration-200 ${
@@ -702,18 +702,18 @@ export function SidebarShell({
 
     const cardCls = `group flex h-12 w-full items-center overflow-hidden rounded-2xl border transition-all duration-200 ${
       isOpen
-        ? 'border-white/10 bg-white/[0.04] hover:border-sky-300/30 hover:bg-white/[0.07]'
+        ? 'border-white/10 bg-white/[0.04] hover:border-brand-300/30 hover:bg-white/[0.07]'
         : 'border-transparent bg-transparent hover:bg-white/[0.08]'
     }`;
 
     const inner = (
       <>
         <span className="flex h-full w-[42px] shrink-0 items-center justify-center">
-          <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-sky-400/35 via-blue-500/30 to-indigo-600/40 font-mono text-xs font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-            {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-sky-200" /> : profile.initials ?? 'AX'}
+          <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+            {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
             {profile.online !== undefined && (
               <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0c1324] ${
+                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0d1a16] ${
                   profile.online ? 'bg-emerald-400' : 'bg-slate-500'
                 }`}
               />
@@ -736,11 +736,11 @@ export function SidebarShell({
           {hasActions ? (
             <ChevronDown
               className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                profileMenuOpen ? 'rotate-180 text-sky-300' : ''
+                profileMenuOpen ? 'rotate-180 text-brand-300' : ''
               }`}
             />
           ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-sky-300" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-300" />
           )}
         </span>
       </>
@@ -810,8 +810,8 @@ export function SidebarShell({
             className="flex w-full items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-sky-400/35 via-blue-500/30 to-indigo-600/40 font-mono text-xs font-extrabold text-white">
-                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-sky-200" /> : profile.initials ?? 'AX'}
+              <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white">
+                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-xs font-extrabold text-white">{profile.name}</span>
@@ -825,10 +825,10 @@ export function SidebarShell({
         ) : (
           <>
             <div className="flex items-center gap-2.5 px-1">
-              <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-sky-400/35 via-blue-500/30 to-indigo-600/40 font-mono text-xs font-extrabold text-white">
-                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-sky-200" /> : profile.initials ?? 'AX'}
+              <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-brand-400/20 font-mono text-xs font-extrabold text-white">
+                {ProfileIcon ? <ProfileIcon className="h-4 w-4 text-brand-200" /> : profile.initials ?? 'AX'}
                 {profile.online && (
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0c1324]" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0d1a16]" />
                 )}
               </span>
               <div className="min-w-0">
@@ -872,9 +872,9 @@ export function SidebarShell({
     <div className="scene-bg relative flex min-h-screen overflow-x-clip text-slate-100">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="perspective-grid absolute inset-x-[-20%] top-[28%] h-[78%]" />
-        <div className="orb-drift-a absolute -left-24 top-10 h-96 w-96 rounded-full bg-sky-500/18 blur-[115px]" />
-        <div className="orb-drift-b absolute -right-24 top-36 h-[440px] w-[440px] rounded-full bg-indigo-500/20 blur-[125px]" />
-        <div className="orb-drift-a absolute bottom-[-12%] left-[35%] h-80 w-80 rounded-full bg-cyan-500/10 blur-[115px]" />
+        <div className="orb-drift-a absolute -left-24 top-10 h-96 w-96 rounded-full bg-brand-500/18 blur-[115px]" />
+        <div className="orb-drift-b absolute -right-24 top-36 h-[440px] w-[440px] rounded-full bg-ember-500/20 blur-[125px]" />
+        <div className="orb-drift-a absolute bottom-[-12%] left-[35%] h-80 w-80 rounded-full bg-brand-500/10 blur-[115px]" />
       </div>
 
       {/* Spacer desktop: cuma melebar permanen kalau sidebar dikunci (pin) */}
@@ -905,8 +905,8 @@ export function SidebarShell({
             aria-label={pinned ? 'Lepas kunci sidebar' : 'Kunci sidebar'}
             className={`glass-dock absolute -right-3 top-6 z-50 inline-flex h-6 w-6 items-center justify-center rounded-full border shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)] transition hover:scale-110 active:scale-95 ${
               pinned
-                ? 'border-sky-300/60 text-sky-200 hover:border-sky-200'
-                : 'border-white/25 text-slate-200 hover:border-sky-300/60 hover:text-white'
+                ? 'border-brand-300/60 text-brand-200 hover:border-brand-200'
+                : 'border-white/25 text-slate-200 hover:border-brand-300/60 hover:text-white'
             }`}
           >
             {pinned ? (
@@ -922,7 +922,7 @@ export function SidebarShell({
           <div
             className={`glass-dock flex h-full w-full flex-col overflow-hidden rounded-[26px] transition-[box-shadow,border-color] duration-[280ms] sidebar-ease ${
               isOpen && !pinned
-                ? 'border-sky-200/24 shadow-[0_32px_70px_-14px_rgba(0,0,0,0.94),0_0_0_1px_rgba(56,189,248,0.14),inset_0_1px_0_rgba(255,255,255,0.26)]'
+                ? 'border-brand-200/24 shadow-[0_32px_70px_-14px_rgba(0,0,0,0.94),0_0_0_1px_rgba(61,220,132,0.14),inset_0_1px_0_rgba(255,255,255,0.26)]'
                 : ''
             }`}
           >
@@ -934,8 +934,8 @@ export function SidebarShell({
                 className="group flex h-10 w-full items-center overflow-hidden"
               >
                 <span className="flex h-full w-11 shrink-0 items-center justify-center">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 shadow-[0_3px_0_rgba(21,52,145,0.88),0_8px_18px_rgba(56,189,248,0.32)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
-                    <Wifi className="h-4 w-4 text-white stroke-[2.5]" />
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 shadow-[0_3px_0_rgba(12,72,44,0.88),0_8px_18px_rgba(61,220,132,0.32)] ring-1 ring-white/30 transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <Wifi className="h-4 w-4 stroke-[2.6] text-[#04140c]" />
                   </span>
                 </span>
                 <span
@@ -944,9 +944,9 @@ export function SidebarShell({
                   }`}
                 >
                   <span className="block truncate text-sm font-extrabold leading-tight tracking-wide text-white">
-                    AXEN <span className="font-normal text-sky-300/80">WiFi</span>
+                    AXEN <span className="font-normal text-brand-300/80">WiFi</span>
                   </span>
-                  <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/90">
+                  <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300/90">
                     {brandSubtitle}
                   </span>
                 </span>
@@ -1051,10 +1051,10 @@ export function SidebarShell({
                         className="group flex h-10 w-full items-center overflow-hidden rounded-xl text-left transition hover:bg-white/[0.06]"
                       >
                         <span className="flex h-full w-11 shrink-0 items-center justify-center">
-                          <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-sky-200">
+                          <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-brand-200">
                             {s.initials}
                             <span
-                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0c1324] ${
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d1a16] ${
                                 s.online === false ? 'bg-slate-500' : 'bg-emerald-400'
                               }`}
                             />
@@ -1105,14 +1105,14 @@ export function SidebarShell({
       >
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
           <Link href={brandHref} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 ring-1 ring-white/30">
-              <Wifi className="h-4 w-4 text-white stroke-[2.5]" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400 ring-1 ring-white/30">
+              <Wifi className="h-4 w-4 stroke-[2.6] text-[#04140c]" />
             </span>
             <div>
               <div className="text-sm font-extrabold leading-tight text-white">
-                AXEN <span className="font-normal text-sky-300/80">WiFi</span>
+                AXEN <span className="font-normal text-brand-300/80">WiFi</span>
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300">
                 {brandSubtitle}
               </div>
             </div>
@@ -1152,10 +1152,10 @@ export function SidebarShell({
               <div className="space-y-1">
                 {filteredSecondary.map((s) => (
                   <div key={s.id} className="flex items-center gap-2.5 px-2 py-1.5">
-                    <span className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-sky-200">
+                    <span className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-slate-700/80 to-slate-900 font-mono text-[10px] font-bold text-brand-200">
                       {s.initials}
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0c1324] ${
+                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d1a16] ${
                           s.online === false ? 'bg-slate-500' : 'bg-emerald-400'
                         }`}
                       />
@@ -1185,16 +1185,16 @@ export function SidebarShell({
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Buka menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-sky-200 hover:bg-white/[0.1]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-brand-200 hover:bg-white/[0.1]"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <Link href={brandHref} className="flex items-center gap-2 font-bold tracking-tight text-white">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 ring-1 ring-white/25">
-                  <Wifi className="h-3.5 w-3.5 text-white stroke-[2.5]" />
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-400 ring-1 ring-white/25">
+                  <Wifi className="h-3.5 w-3.5 stroke-[2.6] text-[#04140c]" />
                 </span>
                 <span className="text-sm tracking-wide">
-                  AXEN <span className="font-normal text-sky-300/80">WiFi</span>
+                  AXEN <span className="font-normal text-brand-300/80">WiFi</span>
                 </span>
               </Link>
             </div>

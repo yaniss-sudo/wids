@@ -19,14 +19,14 @@ export async function POST(req: NextRequest) {
 
   if (error || !user) {
     return NextResponse.json(
-      { error: `DB/User error: ${error?.message || 'user tidak ditemukan'}` },
+      { error: 'Email atau kata sandi salah' },
       { status: 401 }
     );
   }
 
   if (user.password_hash !== hashPassword(password)) {
     return NextResponse.json(
-      { error: 'Password hash tidak cocok' },
+      { error: 'Email atau kata sandi salah' },
       { status: 401 }
     );
   }
