@@ -575,7 +575,7 @@ export default function MasterAdminPage() {
             <h1 className="text-2xl font-extrabold tracking-tight text-white">{navLabels[tab]}</h1>
             <p className="mt-0.5 text-xs text-slate-300/80">
               {isViewer
-                ? 'Akses pemantauan read-only untuk Dosen. Seluruh aksi perubahan data dinonaktifkan.'
+                ? 'Akses pemantauan read-only untuk viewer.mohon maaf Seluruh aksi dan perubahan data dinonaktifkan.'
                 : 'Pemantauan real-time WIDS, telemetri jaringan per node, manajemen akun, dan voucher AXEN.'}
             </p>
           </div>
