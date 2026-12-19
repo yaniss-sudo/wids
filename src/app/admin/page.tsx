@@ -22,6 +22,8 @@ import {
   KeyRound,
   Save,
   Crosshair,
+  Users,
+  Wand2,
 } from 'lucide-react';
 import { SidebarShell } from '../../components/SidebarShell';
 
@@ -42,6 +44,14 @@ type NodeRow = {
   floor_plan_x?: number | null;
   floor_plan_y?: number | null;
   api_token?: string | null;
+};
+
+type UserRow = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  created_at?: string;
 };
 
 type LogRow = {
@@ -72,7 +82,7 @@ type VoucherRow = {
   mac_address: string | null;
 };
 
-type TabId = 'overview' | 'nodes' | 'orders' | 'logs' | 'vouchers';
+type TabId = 'overview' | 'nodes' | 'users' | 'orders' | 'logs' | 'vouchers';
 
 const PLAN_W = 600;
 const PLAN_H = 340;
@@ -84,30 +94,42 @@ export default function MasterAdminPage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [tab, setTab] = useState<TabId>('overview');
   const [nodes, setNodes] = useState<NodeRow[]>([]);
+  const [usersList, setUsersList] = useState<UserRow[]>([]);
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
   const [orders, setOrders] = useState<OrderRow[]>([]);
 
-  // State manajemen Node & Denah
+  const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Node & Denah
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null);
-  const [nodeFeedback, setNodeFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [busyNode, setBusyNode] = useState(false);
   const [copiedToken, setCopiedToken] = useState(false);
-
-  // Form tambah node baru
   const [newName, setNewName] = useState('');
   const [newLocation, setNewLocation] = useState('');
   const [newX, setNewX] = useState(120);
   const [newY, setNewY] = useState(80);
   const [newToken, setNewToken] = useState('');
-
-  // Form edit node terpilih
   const [editName, setEditName] = useState('');
   const [editLocation, setEditLocation] = useState('');
   const [editX, setEditX] = useState(0);
   const [editY, setEditY] = useState(0);
   const [manualToken, setManualToken] = useState('');
   const [latestToken, setLatestToken] = useState<string | null>(null);
+
+  // Kelola Akun
+  const [uName, setUName] = useState('');
+  const [uEmail, setUEmail] = useState('');
+  const [uPassword, setUPassword] = useState('');
+  const [uRole, setURole] = useState<'shop_admin' | 'mitra' | 'master_admin'>('mitra');
+  const [busyUser, setBusyUser] = useState(false);
+
+  // Generate Voucher Langsung
+  const [genQty, setGenQty] = useState(10);
+  const [genDuration, setGenDuration] = useState(60);
+  const [genPrefix, setGenPrefix] = useState('AXN');
+  const [busyGen, setBusyGen] = useState(false);
+  const [generatedCodes, setGeneratedCodes] = useState<string[]>([]);
 
   useEffect(() => {
     fetch('/api/auth/me').then(async (res) => {
@@ -120,11 +142,17 @@ export default function MasterAdminPage() {
     });
   }, [router]);
 
+  const showNotice = (type: 'ok' | 'err', text: string) => {
+    setNotice({ type, text });
+    window.setTimeout(() => setNotice(null), 4000);
+  };
+
   const loadAll = async () => {
-    const [ovRes, ordRes, nodesRes] = await Promise.all([
+    const [ovRes, ordRes, nodesRes, usersRes] = await Promise.all([
       fetch('/api/admin/overview'),
       fetch('/api/orders'),
       fetch('/api/admin/nodes'),
+      fetch('/api/admin/users'),
     ]);
 
     if (ovRes.ok) {
@@ -135,8 +163,11 @@ export default function MasterAdminPage() {
     }
     if (nodesRes.ok) {
       const data = await nodesRes.json();
-      const list: NodeRow[] = Array.isArray(data) ? data : data.nodes || [];
-      setNodes(list);
+      setNodes(Array.isArray(data) ? data : data.nodes || []);
+    }
+    if (usersRes.ok) {
+      const data = await usersRes.json();
+      setUsersList(Array.isArray(data) ? data : data.users || []);
     }
     if (ordRes.ok) setOrders(await ordRes.json());
   };
@@ -160,11 +191,6 @@ export default function MasterAdminPage() {
     setManualToken('');
   }, [selectedNodeId]);
 
-  const showNotice = (type: 'ok' | 'err', text: string) => {
-    setNodeFeedback({ type, text });
-    window.setTimeout(() => setNodeFeedback(null), 4000);
-  };
-
   async function updateOrder(id: number, action: 'pay' | 'reject') {
     const res = await fetch('/api/orders', {
       method: 'PATCH',
@@ -186,26 +212,20 @@ export default function MasterAdminPage() {
         floor_plan_y: Number(newY),
       };
       if (newToken.trim()) payload.api_token = newToken.trim();
-
       const res = await fetch('/api/admin/nodes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showNotice('err', data.error || 'Gagal menambah node.');
-        return;
-      }
+      if (!res.ok) return showNotice('err', data.error || 'Gagal menambah node.');
       const created: NodeRow = data.node ?? data;
       setNewName('');
       setNewLocation('');
       setNewToken('');
       await loadAll();
       if (created?.id) setSelectedNodeId(created.id);
-      if (created?.api_token || data.api_token) {
-        setLatestToken(created?.api_token ?? data.api_token);
-      }
+      if (created?.api_token || data.api_token) setLatestToken(created?.api_token ?? data.api_token);
       showNotice('ok', `Node "${created?.name || payload.name}" berhasil ditambahkan.`);
     } finally {
       setBusyNode(false);
@@ -228,10 +248,7 @@ export default function MasterAdminPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showNotice('err', data.error || 'Gagal menyimpan perubahan node.');
-        return;
-      }
+      if (!res.ok) return showNotice('err', data.error || 'Gagal menyimpan perubahan node.');
       await loadAll();
       showNotice('ok', 'Nama, lokasi, dan koordinat denah tersimpan.');
     } finally {
@@ -249,10 +266,7 @@ export default function MasterAdminPage() {
         body: JSON.stringify({ rotate_token: true }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showNotice('err', data.error || 'Gagal rotate token.');
-        return;
-      }
+      if (!res.ok) return showNotice('err', data.error || 'Gagal rotate token.');
       const token = data.api_token ?? data.node?.api_token ?? null;
       if (token) setLatestToken(token);
       await loadAll();
@@ -272,10 +286,7 @@ export default function MasterAdminPage() {
         body: JSON.stringify({ api_token: manualToken.trim() }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showNotice('err', data.error || 'Gagal set token manual.');
-        return;
-      }
+      if (!res.ok) return showNotice('err', data.error || 'Gagal set token manual.');
       setLatestToken(data.api_token ?? data.node?.api_token ?? manualToken.trim());
       setManualToken('');
       await loadAll();
@@ -285,30 +296,81 @@ export default function MasterAdminPage() {
     }
   }
 
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    setBusyUser(true);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: uName.trim(),
+          email: uEmail.trim(),
+          password: uPassword,
+          role: uRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showNotice('err', data.error || 'Gagal membuat akun.');
+      setUName('');
+      setUEmail('');
+      setUPassword('');
+      await loadAll();
+      showNotice('ok', `Akun "${data.user?.name || uName}" berhasil dibuat.`);
+    } finally {
+      setBusyUser(false);
+    }
+  }
+
+  async function handleGenerateVouchers(e: React.FormEvent) {
+    e.preventDefault();
+    setBusyGen(true);
+    try {
+      const res = await fetch('/api/admin/vouchers/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quantity: Number(genQty),
+          duration_minutes: Number(genDuration),
+          prefix: genPrefix.trim() || 'AXN',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showNotice('err', data.error || 'Gagal generate voucher.');
+      const list = Array.isArray(data.vouchers)
+        ? data.vouchers.map((v: VoucherRow | string) => (typeof v === 'string' ? v : v.code))
+        : Array.isArray(data.codes)
+        ? data.codes
+        : [];
+      setGeneratedCodes(list);
+      await loadAll();
+      showNotice('ok', `Berhasil generate ${list.length || genQty} voucher.`);
+    } finally {
+      setBusyGen(false);
+    }
+  }
+
   const handlePlanClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!planRef.current) return;
     const rect = planRef.current.getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * PLAN_W);
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * PLAN_H);
-    const clampedX = Math.max(0, Math.min(PLAN_W, x));
-    const clampedY = Math.max(0, Math.min(PLAN_H, y));
-
+    const x = Math.max(0, Math.min(PLAN_W, Math.round(((e.clientX - rect.left) / rect.width) * PLAN_W)));
+    const y = Math.max(0, Math.min(PLAN_H, Math.round(((e.clientY - rect.top) / rect.height) * PLAN_H)));
     if (selectedNode) {
-      setEditX(clampedX);
-      setEditY(clampedY);
+      setEditX(x);
+      setEditY(y);
     } else {
-      setNewX(clampedX);
-      setNewY(clampedY);
+      setNewX(x);
+      setNewY(y);
     }
   };
 
-  const handleCopyToken = async (token: string) => {
+  const handleCopy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(token);
+      await navigator.clipboard.writeText(text);
       setCopiedToken(true);
       window.setTimeout(() => setCopiedToken(false), 1800);
     } catch {
-      // Abaikan kalau clipboard diblokir browser
+      // Abaikan
     }
   };
 
@@ -336,7 +398,6 @@ export default function MasterAdminPage() {
   ).length;
   const criticalCount = logs.filter((l) => l.severity === 'CRITICAL').length;
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
-
   const initials = user.name
     .split(/\s+/)
     .slice(0, 2)
@@ -346,9 +407,10 @@ export default function MasterAdminPage() {
   const navLabels: Record<TabId, string> = {
     overview: 'Dashboard AXEN',
     nodes: 'Manajemen Node & Denah',
+    users: 'Kelola Akun (Admin / Mitra)',
     logs: 'Logs WIDS (P1)',
     orders: 'Pesanan Toko (P2)',
-    vouchers: 'Vouchers (P2)',
+    vouchers: 'Vouchers & Generate',
   };
 
   return (
@@ -366,71 +428,24 @@ export default function MasterAdminPage() {
           icon: LayoutGrid,
           onClick: () => setTab('overview'),
           children: [
-            {
-              id: 'nodes',
-              label: 'Node & Denah',
-              badge: nodes.length,
-              onClick: () => setTab('nodes'),
-            },
-            {
-              id: 'logs',
-              label: 'Logs WIDS',
-              badge: criticalCount,
-              badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300',
-              onClick: () => setTab('logs'),
-            },
-            {
-              id: 'orders',
-              label: 'Pesanan Toko',
-              badge: pendingOrders,
-              badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300',
-              onClick: () => setTab('orders'),
-            },
-            {
-              id: 'vouchers',
-              label: 'Vouchers',
-              badge: vouchers.length,
-              onClick: () => setTab('vouchers'),
-            },
+            { id: 'nodes', label: 'Node & Denah', badge: nodes.length, onClick: () => setTab('nodes') },
+            { id: 'users', label: 'Kelola Akun', badge: usersList.length, onClick: () => setTab('users') },
+            { id: 'logs', label: 'Logs WIDS', badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
+            { id: 'orders', label: 'Pesanan Toko', badge: pendingOrders, badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300', onClick: () => setTab('orders') },
+            { id: 'vouchers', label: 'Vouchers', badge: vouchers.length, onClick: () => setTab('vouchers') },
           ],
         },
-        {
-          id: 'nodes-quick',
-          label: 'Node & Denah',
-          icon: MapPin,
-          badge: nodes.length,
-          onClick: () => setTab('nodes'),
-        },
-        {
-          id: 'logs-quick',
-          label: 'Keamanan WIDS',
-          icon: ShieldAlert,
-          badge: criticalCount,
-          badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300',
-          onClick: () => setTab('logs'),
-        },
-        {
-          id: 'orders-quick',
-          label: 'Pesanan',
-          icon: ShoppingBag,
-          badge: pendingOrders,
-          badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300',
-          onClick: () => setTab('orders'),
-        },
-        {
-          id: 'vouchers-quick',
-          label: 'Voucher Aktif',
-          icon: Ticket,
-          onClick: () => setTab('vouchers'),
-        },
+        { id: 'nodes-quick', label: 'Node & Denah', icon: MapPin, badge: nodes.length, onClick: () => setTab('nodes') },
+        { id: 'users-quick', label: 'Kelola Akun', icon: Users, badge: usersList.length, onClick: () => setTab('users') },
+        { id: 'logs-quick', label: 'Keamanan WIDS', icon: ShieldAlert, badge: criticalCount, badgeClassName: 'border-rose-400/35 bg-rose-500/20 text-rose-300', onClick: () => setTab('logs') },
+        { id: 'orders-quick', label: 'Pesanan', icon: ShoppingBag, badge: pendingOrders, badgeClassName: 'border-amber-400/35 bg-amber-500/20 text-amber-300', onClick: () => setTab('orders') },
+        { id: 'vouchers-quick', label: 'Voucher & Generate', icon: Ticket, onClick: () => setTab('vouchers') },
       ]}
       secondaryLabel="NODES"
       secondaryItems={
         nodes.length > 0
           ? nodes.slice(0, 4).map((n) => {
-              const online = Boolean(
-                n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000
-              );
+              const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
               return {
                 id: String(n.id),
                 label: n.name,
@@ -443,16 +458,7 @@ export default function MasterAdminPage() {
                 },
               };
             })
-          : [
-              {
-                id: 'node-empty',
-                label: 'ESP-Router',
-                subtitle: 'Menunggu node...',
-                initials: 'ER',
-                online: false,
-                onClick: () => setTab('nodes'),
-              },
-            ]
+          : [{ id: 'node-empty', label: 'ESP-Router', subtitle: 'Menunggu node...', initials: 'ER', online: false, onClick: () => setTab('nodes') }]
       }
       profile={{
         name: user.name,
@@ -460,39 +466,30 @@ export default function MasterAdminPage() {
         initials: initials || 'MA',
         online: true,
         actions: [
+          { id: 'shop-admin', label: 'Admin Pengelola', href: '/admin/toko', icon: ShoppingBag },
           { id: 'shop', label: 'Buka Toko (Client)', href: '/', icon: ExternalLink },
           { id: 'logout', label: 'Keluar', onClick: handleLogout, icon: LogOut, variant: 'danger' },
         ],
       }}
       mobileRightSlot={
-        <>
-          <Link
-            href="/"
-            className="btn-3d-ghost inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-100"
-          >
-            <ExternalLink className="h-3 w-3" /> Toko
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1 rounded-xl border border-rose-400/25 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-300"
-          >
-            <LogOut className="h-3 w-3" />
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-1 rounded-xl border border-rose-400/25 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-300"
+        >
+          <LogOut className="h-3 w-3" />
+        </button>
       }
     >
       <main className="flex-1 p-4 sm:p-6 lg:p-7">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-4 anim-up">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">
-              {navLabels[tab]}
-            </h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">{navLabels[tab]}</h1>
             <p className="mt-0.5 text-xs text-slate-300/80">
-              Pemantauan real-time WIDS, manajemen node &amp; denah, dan pesanan voucher AXEN.
+              Pemantauan real-time WIDS, manajemen node, akun, dan voucher AXEN.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-1.5 text-xs font-bold text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -507,6 +504,10 @@ export default function MasterAdminPage() {
             Node Online: <strong className="font-mono text-sm text-white tabular-nums">{onlineCount}/{nodes.length}</strong>
           </span>
           <span className="inline-flex items-center gap-2">
+            <Users className="h-4 w-4 text-indigo-300" />
+            Akun: <strong className="font-mono text-sm text-white tabular-nums">{usersList.length}</strong>
+          </span>
+          <span className="inline-flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-rose-400" />
             Insiden Kritis: <strong className="font-mono text-sm text-rose-300 tabular-nums">{criticalCount}</strong>
           </span>
@@ -516,22 +517,21 @@ export default function MasterAdminPage() {
           </span>
         </div>
 
-        {nodeFeedback && (
+        {notice && (
           <div
             className={`mb-5 rounded-2xl border px-4 py-3 text-xs font-bold ${
-              nodeFeedback.type === 'ok'
+              notice.type === 'ok'
                 ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
                 : 'border-rose-400/35 bg-rose-500/15 text-rose-200'
             }`}
           >
-            {nodeFeedback.text}
+            {notice.text}
           </div>
         )}
 
         <div key={tab} className="space-y-6 anim-spring">
           {tab === 'nodes' && (
             <div className="grid gap-6 xl:grid-cols-12">
-              {/* Kiri: Denah Interaktif & Daftar Node */}
               <div className="space-y-6 xl:col-span-7">
                 <section className="slab-3d beam-border overflow-hidden rounded-3xl p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -545,16 +545,11 @@ export default function MasterAdminPage() {
                       </p>
                     </div>
                     {selectedNode && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedNodeId(null)}
-                        className="btn-3d-ghost rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-200"
-                      >
+                      <button type="button" onClick={() => setSelectedNodeId(null)} className="btn-3d-ghost rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-200">
                         Mode Tambah Baru
                       </button>
                     )}
                   </div>
-
                   <div
                     ref={planRef}
                     onClick={handlePlanClick}
@@ -566,9 +561,7 @@ export default function MasterAdminPage() {
                     }}
                   >
                     {nodes.map((n) => {
-                      const online = Boolean(
-                        n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000
-                      );
+                      const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
                       const isSel = n.id === selectedNodeId;
                       const px = isSel ? editX : n.floor_plan_x ?? 120;
                       const py = isSel ? editY : n.floor_plan_y ?? 80;
@@ -580,20 +573,12 @@ export default function MasterAdminPage() {
                             ev.stopPropagation();
                             setSelectedNodeId(n.id);
                           }}
-                          style={{
-                            left: `${(px / PLAN_W) * 100}%`,
-                            top: `${(py / PLAN_H) * 100}%`,
-                          }}
+                          style={{ left: `${(px / PLAN_W) * 100}%`, top: `${(py / PLAN_H) * 100}%` }}
                           className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-                          title={`${n.name} (${px}, ${py})`}
                         >
                           <span
                             className={`flex h-4 w-4 items-center justify-center rounded-full ring-2 transition ${
-                              isSel
-                                ? 'scale-125 bg-sky-400 ring-white shadow-[0_0_16px_rgba(56,189,248,0.95)]'
-                                : online
-                                ? 'bg-emerald-400 ring-[#070d1c] shadow-[0_0_12px_rgba(52,211,153,0.8)]'
-                                : 'bg-slate-400 ring-[#070d1c]'
+                              isSel ? 'scale-125 bg-sky-400 ring-white shadow-[0_0_16px_rgba(56,189,248,0.95)]' : online ? 'bg-emerald-400 ring-[#070d1c]' : 'bg-slate-400 ring-[#070d1c]'
                             }`}
                           />
                           <span className="mt-1 block whitespace-nowrap rounded-md border border-white/15 bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-100">
@@ -602,17 +587,9 @@ export default function MasterAdminPage() {
                         </button>
                       );
                     })}
-
-                    {/* Preview marker node baru saat mode tambah */}
                     {!selectedNode && (
-                      <div
-                        style={{
-                          left: `${(newX / PLAN_W) * 100}%`,
-                          top: `${(newY / PLAN_H) * 100}%`,
-                        }}
-                        className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-                      >
-                        <Crosshair className="h-5 w-5 text-amber-300 drop-shadow-[0_0_8px_rgba(252,211,77,0.8)]" />
+                      <div style={{ left: `${(newX / PLAN_W) * 100}%`, top: `${(newY / PLAN_H) * 100}%` }} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2">
+                        <Crosshair className="h-5 w-5 text-amber-300" />
                       </div>
                     )}
                   </div>
@@ -621,12 +598,9 @@ export default function MasterAdminPage() {
                 <section className="slab-3d overflow-hidden rounded-3xl">
                   <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                     <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                      <Cpu className="h-4 w-4 text-sky-300" />
-                      Daftar Node Terdaftar
+                      <Cpu className="h-4 w-4 text-sky-300" /> Daftar Node
                     </h2>
-                    <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200 tabular-nums">
-                      {nodes.length}
-                    </span>
+                    <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{nodes.length}</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -640,47 +614,17 @@ export default function MasterAdminPage() {
                       </thead>
                       <tbody className="divide-y divide-white/[0.07]">
                         {nodes.length === 0 ? (
-                          <tr>
-                            <td colSpan={4} className="px-5 py-8 text-center text-slate-400">
-                              Belum ada node terdaftar.
-                            </td>
-                          </tr>
+                          <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-400">Belum ada node terdaftar.</td></tr>
                         ) : (
                           nodes.map((n) => {
-                            const online = Boolean(
-                              n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000
-                            );
-                            const isSel = n.id === selectedNodeId;
+                            const online = Boolean(n.last_seen_at && Date.now() - new Date(n.last_seen_at).getTime() < 30_000);
                             return (
-                              <tr
-                                key={n.id}
-                                onClick={() => setSelectedNodeId(n.id)}
-                                className={`cursor-pointer transition-colors ${
-                                  isSel ? 'bg-sky-500/15' : 'hover:bg-sky-400/[0.06]'
-                                }`}
-                              >
-                                <td className="whitespace-nowrap px-5 py-3.5 font-bold text-white">
-                                  {n.name}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3.5 text-slate-300">
-                                  {n.location || '-'}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sky-200 tabular-nums">
-                                  ({n.floor_plan_x ?? 0}, {n.floor_plan_y ?? 0})
-                                </td>
-                                <td className="whitespace-nowrap px-5 py-3.5">
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                                      online
-                                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                                        : 'border-white/15 bg-white/[0.05] text-slate-400'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`h-1.5 w-1.5 rounded-full ${
-                                        online ? 'bg-emerald-400' : 'bg-slate-500'
-                                      }`}
-                                    />
+                              <tr key={n.id} onClick={() => setSelectedNodeId(n.id)} className={`cursor-pointer transition-colors ${n.id === selectedNodeId ? 'bg-sky-500/15' : 'hover:bg-sky-400/[0.06]'}`}>
+                                <td className="px-5 py-3.5 font-bold text-white">{n.name}</td>
+                                <td className="px-4 py-3.5 text-slate-300">{n.location || '-'}</td>
+                                <td className="px-4 py-3.5 font-mono text-sky-200">({n.floor_plan_x ?? 0}, {n.floor_plan_y ?? 0})</td>
+                                <td className="px-5 py-3.5">
+                                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${online ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300' : 'border-white/15 bg-white/[0.05] text-slate-400'}`}>
                                     {online ? 'Online' : 'Offline'}
                                   </span>
                                 </td>
@@ -694,77 +638,21 @@ export default function MasterAdminPage() {
                 </section>
               </div>
 
-              {/* Kanan: Form Tambah Node / Edit Node & Rotate Token */}
               <div className="space-y-6 xl:col-span-5">
                 {!selectedNode ? (
                   <form onSubmit={handleCreateNode} className="slab-3d rounded-3xl p-5 space-y-4">
-                    <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                      <Plus className="h-4 w-4 text-sky-300" />
-                      <h2 className="text-sm font-extrabold text-white">Tambah Node Baru</h2>
-                    </div>
-
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-bold text-slate-300">Nama Node</label>
-                      <input
-                        required
-                        placeholder="Contoh: Node Ruang A"
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                        className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-bold text-slate-300">Lokasi</label>
-                      <input
-                        required
-                        placeholder="Contoh: Lantai 1"
-                        value={newLocation}
-                        onChange={(e) => setNewLocation(e.target.value)}
-                        className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"
-                      />
-                    </div>
-
+                    <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                      <Plus className="h-4 w-4 text-sky-300" /> Tambah Node Baru
+                    </h2>
+                    <input required placeholder="Nama Node" value={newName} onChange={(e) => setNewName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                    <input required placeholder="Lokasi (contoh: Lantai 1)" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                     <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="mb-1.5 block text-[11px] font-bold text-slate-300">floor_plan_x</label>
-                        <input
-                          type="number"
-                          value={newX}
-                          onChange={(e) => setNewX(Number(e.target.value))}
-                          className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1.5 block text-[11px] font-bold text-slate-300">floor_plan_y</label>
-                        <input
-                          type="number"
-                          value={newY}
-                          onChange={(e) => setNewY(Number(e.target.value))}
-                          className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none"
-                        />
-                      </div>
+                      <input type="number" placeholder="X" value={newX} onChange={(e) => setNewX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                      <input type="number" placeholder="Y" value={newY} onChange={(e) => setNewY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
                     </div>
-
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-bold text-slate-300">
-                        api_token <span className="font-normal text-slate-400">(opsional, auto wids_...)</span>
-                      </label>
-                      <input
-                        placeholder="Kosongkan untuk generate otomatis"
-                        value={newToken}
-                        onChange={(e) => setNewToken(e.target.value)}
-                        className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={busyNode}
-                      className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60"
-                    >
-                      <Plus className="h-4 w-4" />
-                      {busyNode ? 'Menyimpan...' : 'Tambah Node'}
+                    <input placeholder="api_token (opsional, auto wids_...)" value={newToken} onChange={(e) => setNewToken(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                    <button type="submit" disabled={busyNode} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
+                      <Plus className="h-4 w-4" /> {busyNode ? 'Menyimpan...' : 'Tambah Node'}
                     </button>
                   </form>
                 ) : (
@@ -772,116 +660,39 @@ export default function MasterAdminPage() {
                     <form onSubmit={handleUpdateNode} className="slab-3d rounded-3xl p-5 space-y-4">
                       <div className="flex items-center justify-between border-b border-white/10 pb-3">
                         <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                          <Save className="h-4 w-4 text-sky-300" />
-                          Edit Node #{selectedNode.id}
+                          <Save className="h-4 w-4 text-sky-300" /> Edit Node #{selectedNode.id}
                         </h2>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedNodeId(null)}
-                          className="text-[11px] font-bold text-slate-400 hover:text-white"
-                        >
-                          Batal
-                        </button>
+                        <button type="button" onClick={() => setSelectedNodeId(null)} className="text-[11px] font-bold text-slate-400 hover:text-white">Batal</button>
                       </div>
-
-                      <div>
-                        <label className="mb-1.5 block text-[11px] font-bold text-slate-300">Nama Node</label>
-                        <input
-                          required
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-1.5 block text-[11px] font-bold text-slate-300">Lokasi</label>
-                        <input
-                          required
-                          value={editLocation}
-                          onChange={(e) => setEditLocation(e.target.value)}
-                          className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"
-                        />
-                      </div>
-
+                      <input required value={editName} onChange={(e) => setEditName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                      <input required value={editLocation} onChange={(e) => setEditLocation(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                       <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="mb-1.5 block text-[11px] font-bold text-slate-300">floor_plan_x</label>
-                          <input
-                            type="number"
-                            value={editX}
-                            onChange={(e) => setEditX(Number(e.target.value))}
-                            className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="mb-1.5 block text-[11px] font-bold text-slate-300">floor_plan_y</label>
-                          <input
-                            type="number"
-                            value={editY}
-                            onChange={(e) => setEditY(Number(e.target.value))}
-                            className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none"
-                          />
-                        </div>
+                        <input type="number" value={editX} onChange={(e) => setEditX(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                        <input type="number" value={editY} onChange={(e) => setEditY(Number(e.target.value))} className="input-3d w-full rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
                       </div>
-
-                      <button
-                        type="submit"
-                        disabled={busyNode}
-                        className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60"
-                      >
-                        <Save className="h-4 w-4" />
-                        {busyNode ? 'Menyimpan...' : 'Simpan Perubahan'}
+                      <button type="submit" disabled={busyNode} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
+                        <Save className="h-4 w-4" /> Simpan Perubahan
                       </button>
                     </form>
 
                     <div className="slab-3d rounded-3xl p-5 space-y-4">
-                      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                        <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                          <KeyRound className="h-4 w-4 text-amber-300" />
-                          Manajemen NODE_TOKEN
-                        </h2>
-                      </div>
-
+                      <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                        <KeyRound className="h-4 w-4 text-amber-300" /> NODE_TOKEN
+                      </h2>
                       {latestToken && (
                         <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2.5">
-                          <code className="truncate font-mono text-[11px] font-bold text-emerald-200">
-                            {latestToken}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyToken(latestToken)}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] font-bold text-white hover:bg-white/[0.15]"
-                          >
-                            <Copy className="h-3 w-3" />
-                            {copiedToken ? 'Tersalin' : 'Salin'}
+                          <code className="truncate font-mono text-[11px] font-bold text-emerald-200">{latestToken}</code>
+                          <button type="button" onClick={() => handleCopy(latestToken)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] font-bold text-white">
+                            <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin'}
                           </button>
                         </div>
                       )}
-
-                      <button
-                        type="button"
-                        disabled={busyNode}
-                        onClick={handleRotateToken}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-60"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                        Regenerate Token Otomatis
+                      <button type="button" disabled={busyNode} onClick={handleRotateToken} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200">
+                        <RefreshCw className="h-3.5 w-3.5" /> Regenerate Token Otomatis
                       </button>
-
                       <div className="flex gap-2">
-                        <input
-                          placeholder="Set manual (wids_...)"
-                          value={manualToken}
-                          onChange={(e) => setManualToken(e.target.value)}
-                          className="input-3d min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none"
-                        />
-                        <button
-                          type="button"
-                          disabled={busyNode || !manualToken.trim()}
-                          onClick={handleSetManualToken}
-                          className="btn-3d-ghost shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold text-sky-200 disabled:opacity-50"
-                        >
+                        <input placeholder="Set manual (wids_...)" value={manualToken} onChange={(e) => setManualToken(e.target.value)} className="input-3d min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none" />
+                        <button type="button" disabled={busyNode || !manualToken.trim()} onClick={handleSetManualToken} className="btn-3d-ghost rounded-xl px-3.5 py-2 text-xs font-bold text-sky-200">
                           Simpan
                         </button>
                       </div>
@@ -892,16 +703,71 @@ export default function MasterAdminPage() {
             </div>
           )}
 
+          {tab === 'users' && (
+            <div className="grid gap-6 lg:grid-cols-12">
+              <form onSubmit={handleCreateUser} className="slab-3d rounded-3xl p-5 space-y-4 lg:col-span-4">
+                <h2 className="flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                  <Plus className="h-4 w-4 text-sky-300" /> Buat Akun Baru
+                </h2>
+                <input required placeholder="Nama Lengkap" value={uName} onChange={(e) => setUName(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                <input required type="email" placeholder="Email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                <input required type="password" placeholder="Password" value={uPassword} onChange={(e) => setUPassword(e.target.value)} className="input-3d w-full rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                <select value={uRole} onChange={(e) => setURole(e.target.value as 'shop_admin' | 'mitra' | 'master_admin')} className="input-3d w-full rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none">
+                  <option value="mitra">Mitra</option>
+                  <option value="shop_admin">Admin Pengelola (shop_admin)</option>
+                  <option value="master_admin">Master Admin</option>
+                </select>
+                <button type="submit" disabled={busyUser} className="btn-3d flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60">
+                  <Plus className="h-4 w-4" /> {busyUser ? 'Menyimpan...' : 'Buat Akun'}
+                </button>
+              </form>
+
+              <section className="slab-3d overflow-hidden rounded-3xl lg:col-span-8">
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
+                  <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                    <Users className="h-4 w-4 text-sky-300" /> Daftar Akun
+                  </h2>
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{usersList.length}</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-slate-950/35 text-[11px] uppercase tracking-wider text-slate-300/80">
+                        <th className="px-5 py-3 font-bold">Nama</th>
+                        <th className="px-4 py-3 font-bold">Email</th>
+                        <th className="px-5 py-3 font-bold">Role</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.07]">
+                      {usersList.length === 0 ? (
+                        <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-400">Belum ada akun.</td></tr>
+                      ) : (
+                        usersList.map((u) => (
+                          <tr key={u.id} className="hover:bg-sky-400/[0.06]">
+                            <td className="px-5 py-3.5 font-bold text-white">{u.name}</td>
+                            <td className="px-4 py-3.5 font-mono text-slate-300">{u.email}</td>
+                            <td className="px-5 py-3.5">
+                              <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sky-200">
+                                {u.role}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          )}
+
           {(tab === 'overview' || tab === 'logs') && (
             <section className="slab-3d beam-border overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                  <ShieldAlert className="h-4 w-4 text-sky-300" />
-                  Log Serangan WIDS (Project 1 — AXEN)
+                  <ShieldAlert className="h-4 w-4 text-sky-300" /> Log Serangan WIDS (Project 1 — AXEN)
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200 tabular-nums">
-                  {logs.length}
-                </span>
+                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{logs.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -917,45 +783,20 @@ export default function MasterAdminPage() {
                   </thead>
                   <tbody className="divide-y divide-white/[0.07]">
                     {logs.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="px-5 py-10 text-center font-medium text-slate-400">
-                          Belum ada log serangan.
-                        </td>
-                      </tr>
+                      <tr><td colSpan={6} className="px-5 py-10 text-center text-slate-400">Belum ada log serangan.</td></tr>
                     ) : (
                       logs.map((l) => (
-                        <tr key={l.id} className="transition-colors hover:bg-sky-400/[0.06]">
-                          <td className="whitespace-nowrap px-5 py-3.5 font-mono text-slate-300 tabular-nums">
-                            {new Date(l.created_at).toLocaleTimeString('id-ID')}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-100">
-                            {l.nodes?.name || '-'}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-bold text-white">
-                            {l.category}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-                                l.severity === 'CRITICAL'
-                                  ? 'border-rose-400/35 bg-rose-500/18 text-rose-300'
-                                  : 'border-amber-400/35 bg-amber-500/15 text-amber-300'
-                              }`}
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  l.severity === 'CRITICAL' ? 'animate-pulse bg-rose-400' : 'bg-amber-400'
-                                }`}
-                              />
+                        <tr key={l.id} className="hover:bg-sky-400/[0.06]">
+                          <td className="px-5 py-3.5 font-mono text-slate-300">{new Date(l.created_at).toLocaleTimeString('id-ID')}</td>
+                          <td className="px-4 py-3.5 text-slate-100">{l.nodes?.name || '-'}</td>
+                          <td className="px-4 py-3.5 font-bold text-white">{l.category}</td>
+                          <td className="px-4 py-3.5">
+                            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${l.severity === 'CRITICAL' ? 'border-rose-400/35 bg-rose-500/18 text-rose-300' : 'border-amber-400/35 bg-amber-500/15 text-amber-300'}`}>
                               {l.severity}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sky-200">
-                            {l.metric_value}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 font-mono text-slate-300">
-                            {l.source_mac}
-                          </td>
+                          <td className="px-4 py-3.5 font-mono text-sky-200">{l.metric_value}</td>
+                          <td className="px-5 py-3.5 font-mono text-slate-300">{l.source_mac}</td>
                         </tr>
                       ))
                     )}
@@ -969,12 +810,9 @@ export default function MasterAdminPage() {
             <section className="slab-3d overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                  <ShoppingBag className="h-4 w-4 text-sky-300" />
-                  Pesanan Toko Voucher (Project 2)
+                  <ShoppingBag className="h-4 w-4 text-sky-300" /> Pesanan Toko Voucher
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200 tabular-nums">
-                  {orders.length}
-                </span>
+                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{orders.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -989,65 +827,24 @@ export default function MasterAdminPage() {
                   </thead>
                   <tbody className="divide-y divide-white/[0.07]">
                     {orders.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="px-5 py-10 text-center font-medium text-slate-400">
-                          Belum ada pesanan masuk.
-                        </td>
-                      </tr>
+                      <tr><td colSpan={5} className="px-5 py-10 text-center text-slate-400">Belum ada pesanan masuk.</td></tr>
                     ) : (
                       orders.map((o) => (
-                        <tr key={o.id} className="transition-colors hover:bg-sky-400/[0.06]">
-                          <td className="whitespace-nowrap px-5 py-3.5 font-mono font-bold text-sky-300">
-                            {o.order_code}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-slate-100">
-                            {o.customer_name} <span className="font-mono text-slate-400">({o.whatsapp})</span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono font-bold text-white tabular-nums">
-                            Rp{o.amount.toLocaleString('id-ID')}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                                o.status === 'paid'
-                                  ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                                  : o.status === 'rejected'
-                                  ? 'border-rose-400/30 bg-rose-500/15 text-rose-300'
-                                  : 'border-amber-400/30 bg-amber-500/15 text-amber-300'
-                              }`}
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  o.status === 'paid'
-                                    ? 'bg-emerald-400'
-                                    : o.status === 'rejected'
-                                    ? 'bg-rose-400'
-                                    : 'bg-amber-400'
-                                }`}
-                              />
+                        <tr key={o.id} className="hover:bg-sky-400/[0.06]">
+                          <td className="px-5 py-3.5 font-mono font-bold text-sky-300">{o.order_code}</td>
+                          <td className="px-4 py-3.5 text-slate-100">{o.customer_name} <span className="font-mono text-slate-400">({o.whatsapp})</span></td>
+                          <td className="px-4 py-3.5 font-mono font-bold text-white">Rp{o.amount.toLocaleString('id-ID')}</td>
+                          <td className="px-4 py-3.5">
+                            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${o.status === 'paid' ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300' : o.status === 'rejected' ? 'border-rose-400/30 bg-rose-500/15 text-rose-300' : 'border-amber-400/30 bg-amber-500/15 text-amber-300'}`}>
                               {o.status}
                             </span>
-                            {o.voucher_code ? (
-                              <span className="input-3d ml-2 rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-white">
-                                {o.voucher_code}
-                              </span>
-                            ) : null}
+                            {o.voucher_code && <span className="input-3d ml-2 rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-white">{o.voucher_code}</span>}
                           </td>
-                          <td className="whitespace-nowrap space-x-2 px-5 py-3 text-right">
+                          <td className="space-x-2 px-5 py-3 text-right">
                             {o.status === 'pending' && (
                               <>
-                                <button
-                                  onClick={() => updateOrder(o.id, 'pay')}
-                                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-gradient-to-b from-emerald-500 to-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-[0_3px_0_#065f46,0_8px_16px_-4px_rgba(16,185,129,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 active:translate-y-0.5"
-                                >
-                                  <Check className="h-3 w-3" /> Lunas
-                                </button>
-                                <button
-                                  onClick={() => updateOrder(o.id, 'reject')}
-                                  className="inline-flex items-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-300 shadow-[0_3px_0_rgba(76,5,25,0.85)] transition hover:-translate-y-0.5 hover:bg-rose-500/25 active:translate-y-0.5"
-                                >
-                                  <X className="h-3 w-3" /> Tolak
-                                </button>
+                                <button onClick={() => updateOrder(o.id, 'pay')} className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white"><Check className="h-3 w-3" /> Lunas</button>
+                                <button onClick={() => updateOrder(o.id, 'reject')} className="inline-flex items-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-300"><X className="h-3 w-3" /> Tolak</button>
                               </>
                             )}
                           </td>
@@ -1061,57 +858,71 @@ export default function MasterAdminPage() {
           )}
 
           {tab === 'vouchers' && (
-            <section className="slab-3d overflow-hidden rounded-3xl">
-              <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
-                  <Ticket className="h-4 w-4 text-sky-300" />
-                  Daftar Voucher (Project 2)
+            <div className="space-y-6">
+              <form onSubmit={handleGenerateVouchers} className="slab-3d rounded-3xl p-5">
+                <h2 className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3 text-sm font-extrabold text-white">
+                  <Wand2 className="h-4 w-4 text-sky-300" /> Generate Voucher Langsung
                 </h2>
-                <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200 tabular-nums">
-                  {vouchers.length}
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-white/10 bg-slate-950/35 text-[11px] uppercase tracking-wider text-slate-300/80">
-                      <th className="px-5 py-3 font-bold">Kode</th>
-                      <th className="px-4 py-3 font-bold">Durasi</th>
-                      <th className="px-4 py-3 font-bold">Status</th>
-                      <th className="px-5 py-3 font-bold">MAC</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.07]">
-                    {vouchers.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="px-5 py-10 text-center font-medium text-slate-400">
-                          Belum ada voucher.
-                        </td>
+                <div className="grid gap-4 sm:grid-cols-4">
+                  <input type="number" min={1} max={200} required value={genQty} onChange={(e) => setGenQty(Number(e.target.value))} placeholder="Jumlah" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                  <input type="number" min={15} required value={genDuration} onChange={(e) => setGenDuration(Number(e.target.value))} placeholder="Durasi (menit)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none" />
+                  <input value={genPrefix} onChange={(e) => setGenPrefix(e.target.value)} placeholder="Prefix (mis: AXN)" className="input-3d rounded-xl px-3.5 py-2.5 font-mono text-xs uppercase text-white outline-none" />
+                  <button type="submit" disabled={busyGen} className="btn-3d flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60">
+                    <Wand2 className="h-4 w-4" /> {busyGen ? 'Membuat...' : 'Generate'}
+                  </button>
+                </div>
+                {generatedCodes.length > 0 && (
+                  <div className="mt-4 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3">
+                    <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-emerald-200">
+                      <span>Kode Baru ({generatedCodes.length})</span>
+                      <button type="button" onClick={() => handleCopy(generatedCodes.join('\n'))} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[10px] text-white">
+                        <Copy className="h-3 w-3" /> {copiedToken ? 'Tersalin' : 'Salin Semua'}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-white">
+                      {generatedCodes.map((c) => (
+                        <span key={c} className="rounded-md border border-white/15 bg-slate-950/60 px-2 py-0.5">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </form>
+
+              <section className="slab-3d overflow-hidden rounded-3xl">
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
+                  <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                    <Ticket className="h-4 w-4 text-sky-300" /> Daftar Voucher
+                  </h2>
+                  <span className="keycap-3d rounded-lg px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-200">{vouchers.length}</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-slate-950/35 text-[11px] uppercase tracking-wider text-slate-300/80">
+                        <th className="px-5 py-3 font-bold">Kode</th>
+                        <th className="px-4 py-3 font-bold">Durasi</th>
+                        <th className="px-4 py-3 font-bold">Status</th>
+                        <th className="px-5 py-3 font-bold">MAC</th>
                       </tr>
-                    ) : (
-                      vouchers.map((v) => (
-                        <tr key={v.id} className="transition-colors hover:bg-sky-400/[0.06]">
-                          <td className="whitespace-nowrap px-5 py-3.5">
-                            <span className="input-3d rounded-lg px-2.5 py-1 font-mono font-bold text-white">
-                              {v.code}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sky-200 tabular-nums">
-                            {v.duration_minutes} mnt
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-200">
-                            {v.status}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 font-mono text-slate-300">
-                            {v.mac_address || '-'}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.07]">
+                      {vouchers.length === 0 ? (
+                        <tr><td colSpan={4} className="px-5 py-10 text-center text-slate-400">Belum ada voucher.</td></tr>
+                      ) : (
+                        vouchers.map((v) => (
+                          <tr key={v.id} className="hover:bg-sky-400/[0.06]">
+                            <td className="px-5 py-3.5"><span className="input-3d rounded-lg px-2.5 py-1 font-mono font-bold text-white">{v.code}</span></td>
+                            <td className="px-4 py-3.5 font-mono text-sky-200">{v.duration_minutes} mnt</td>
+                            <td className="px-4 py-3.5 font-semibold text-slate-200">{v.status}</td>
+                            <td className="px-5 py-3.5 font-mono text-slate-300">{v.mac_address || '-'}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
         </div>
       </main>
